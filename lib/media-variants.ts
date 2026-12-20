@@ -23,6 +23,15 @@ export const VIDEO_COVER_MAX = 720;
  */
 export const THUMB_VERSION = 2;
 
+/**
+ * 视频封面版本。与图片缩略图分开维护，方便只重做旧视频封面
+ * （例如早期随机抽帧抽到黑屏的封面），不必连带重建全部图片缩略图。
+ */
+export const VIDEO_COVER_VERSION = 3;
+
+/** 封面帧平均亮度低于该值（0-255）时视为黑屏，继续尝试其他时间点。 */
+export const BLACK_FRAME_LUMINANCE = 18;
+
 const THUMB_QUALITY = 80;
 const DISPLAY_QUALITY = 80;
 const RETRY_AFTER_MS = 10 * 60_000;

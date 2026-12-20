@@ -67,7 +67,7 @@ export function AccountForm({
             maxLength={40}
             className="field"
           />
-          <p className="field-hint">称呼和头像会同步到「家人与宠物」里你的档案。</p>
+          <p className="field-hint">称呼和头像会同步到「成员与好友」里你的档案。</p>
         </div>
         <div>
           <span className="label">登录邮箱</span>

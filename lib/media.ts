@@ -11,11 +11,14 @@ import {
 } from "@/lib/constants";
 import { getStorageDriver, makeStorageKey } from "@/lib/storage";
 import {
+  BLACK_FRAME_LUMINANCE,
   THUMB_VERSION,
   VIDEO_COVER_MAX,
+  VIDEO_COVER_VERSION,
   ensureThumbnail,
   storeThumbnail,
 } from "@/lib/media-variants";
+import { frameLuminance } from "@/lib/video";
 import type { AppContext } from "@/lib/auth";
 import {
   dedupeScopeFor,
@@ -310,11 +313,14 @@ export async function processMediaUpload(
       if (poster) {
         const posterBuffer = Buffer.from(await poster.arrayBuffer());
         if (posterBuffer.length <= 8 * 1024 * 1024) {
-          const thumb = await storeThumbnail(posterBuffer, driver, VIDEO_COVER_MAX);
-          thumbnailKey = thumb?.key ?? null;
-          thumbnailWidth = thumb?.width ?? null;
-          thumbnailHeight = thumb?.height ?? null;
-          thumbnailStatus = thumb ? "READY" : "FAILED";
+          // 客户端偶尔会抽到黑帧；这种封面不采用，留给 worker 重新选帧。
+          if ((await frameLuminance(posterBuffer)) >= BLACK_FRAME_LUMINANCE) {
+            const thumb = await storeThumbnail(posterBuffer, driver, VIDEO_COVER_MAX);
+            thumbnailKey = thumb?.key ?? null;
+            thumbnailWidth = thumb?.width ?? null;
+            thumbnailHeight = thumb?.height ?? null;
+            thumbnailStatus = thumb ? "READY" : "FAILED";
+          }
           if (!width || !height) {
             try {
               const meta = await sharp(posterBuffer, { failOn: "none" }).metadata();
@@ -347,7 +353,11 @@ export async function processMediaUpload(
           thumbnailWidth,
           thumbnailHeight,
           thumbnailStatus,
-          thumbnailVersion: thumbnailKey ? THUMB_VERSION : 0,
+          thumbnailVersion: thumbnailKey
+            ? isImage
+              ? THUMB_VERSION
+              : VIDEO_COVER_VERSION
+            : 0,
           displayStatus,
           displayError,
           playbackStatus,

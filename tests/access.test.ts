@@ -4,6 +4,7 @@ import {
   canViewEntry,
   canViewMedia,
   canViewTrashEntry,
+  profileWhere,
 } from "@/lib/access";
 
 const owner = { userId: "user-a", householdId: "home-1" };
@@ -40,6 +41,19 @@ describe("entry permissions", () => {
     expect(canEditEntry(shared, partner)).toBe(true);
     expect(canEditEntry(privateEntry, partner)).toBe(false);
     expect(canEditEntry(shared, stranger)).toBe(false);
+  });
+});
+
+describe("profile visibility", () => {
+  it("shows shared profiles, linked profiles and the viewer's own private profiles", () => {
+    expect(profileWhere(owner)).toEqual({
+      householdId: "home-1",
+      OR: [
+        { visibility: "HOUSEHOLD" },
+        { linkedUserId: "user-a" },
+        { createdBy: "user-a" },
+      ],
+    });
   });
 });
 

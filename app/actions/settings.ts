@@ -238,6 +238,7 @@ export async function addMemberAction(
       data: {
         householdId: context.household.id,
         profileType: "PERSON",
+        createdBy: user.id,
         name: parsed.data.displayName,
         linkedUserId: user.id,
       },

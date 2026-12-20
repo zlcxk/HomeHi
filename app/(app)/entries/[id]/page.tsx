@@ -35,6 +35,22 @@ export default async function EntryDetailPage({ params }: { params: Promise<{ id
     .filter((item) => item.status === "ACTIVE")
     .filter((item) => item.visibility === "HOUSEHOLD" || item.uploadedBy === context.user.id);
 
+  // 连续的照片合并成画廊，视频单独占一整块；保持原有顺序。
+  type EntryMediaItem = (typeof media)[number];
+  const mediaBlocks: (
+    | { kind: "video"; item: EntryMediaItem }
+    | { kind: "images"; items: EntryMediaItem[] }
+  )[] = [];
+  for (const item of media) {
+    if (item.mediaType === "VIDEO") {
+      mediaBlocks.push({ kind: "video", item });
+      continue;
+    }
+    const last = mediaBlocks[mediaBlocks.length - 1];
+    if (last?.kind === "images") last.items.push(item);
+    else mediaBlocks.push({ kind: "images", items: [item] });
+  }
+
   const isDraft = entry.status === "DRAFT";
   const isArchived = entry.status === "ARCHIVED";
   const canEdit = entry.createdBy === context.user.id || entry.visibility === "HOUSEHOLD";
@@ -140,11 +156,13 @@ export default async function EntryDetailPage({ params }: { params: Promise<{ id
       </header>
 
       {media.length > 0 ? (
-        <div className="mb-8 space-y-2">
-          {media.map((item) => (
-            <div key={item.id} className="relative overflow-hidden rounded-[22px] bg-raised">
-              {item.mediaType === "VIDEO" ? (
+        <div className="mb-8 space-y-2.5">
+          {mediaBlocks.map((block) => {
+            if (block.kind === "video") {
+              const item = block.item;
+              return (
                 <VideoPlayer
+                  key={item.id}
                   src={
                     item.playbackStatus === "READY" && item.playbackKey
                       ? `/api/media/${item.id}/playback?v=${item.playbackSize ?? 0}`
@@ -160,10 +178,17 @@ export default async function EntryDetailPage({ params }: { params: Promise<{ id
                       ? `/api/media/${item.id}/thumb?v=${encodeURIComponent(item.thumbnailKey)}`
                       : null
                   }
-                  videoClassName="max-h-[64vh] w-full bg-black object-contain"
+                  width={item.width ?? item.thumbnailWidth}
+                  height={item.height ?? item.thumbnailHeight}
+                  maxHeight="68vh"
                 />
-              ) : (
-                <Link href={`/photos/${item.id}`} className="block">
+              );
+            }
+
+            if (block.items.length === 1) {
+              const item = block.items[0];
+              return (
+                <Link key={item.id} href={`/photos/${item.id}`} className="flex justify-center">
                   <img
                     src={`/api/media/${item.id}/display?v=${item.displaySize ?? item.fileSize}`}
                     alt={item.caption || entry.title || "记录照片"}
@@ -171,12 +196,39 @@ export default async function EntryDetailPage({ params }: { params: Promise<{ id
                     height={item.displayHeight ?? item.height ?? undefined}
                     loading="lazy"
                     decoding="async"
-                    className="max-h-[72vh] w-full object-contain"
+                    className="block max-h-[72vh] w-auto max-w-full rounded-[22px] object-contain"
                   />
                 </Link>
-              )}
-            </div>
-          ))}
+              );
+            }
+
+            return (
+              <div
+                key={block.items[0].id}
+                className={`grid gap-1.5 ${
+                  block.items.length === 2 ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3"
+                }`}
+              >
+                {block.items.map((item) => (
+                  <Link
+                    key={item.id}
+                    href={`/photos/${item.id}`}
+                    className={`overflow-hidden rounded-[18px] bg-raised ${
+                      block.items.length === 2 ? "aspect-[4/3]" : "aspect-square"
+                    }`}
+                  >
+                    <img
+                      src={`/api/media/${item.id}/display?v=${item.displaySize ?? item.fileSize}`}
+                      alt={item.caption || entry.title || "记录照片"}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover transition duration-500 hover:scale-[1.02]"
+                    />
+                  </Link>
+                ))}
+              </div>
+            );
+          })}
         </div>
       ) : null}
 
@@ -196,7 +248,11 @@ export default async function EntryDetailPage({ params }: { params: Promise<{ id
                   className="chip"
                 >
                   {link.profile.name}
-                  {link.profile.profileType === "PET" ? " · 宠物" : ""}
+                  {link.profile.profileType === "PET"
+                    ? " · 宠物"
+                    : link.profile.profileType === "FRIEND"
+                      ? " · 好友"
+                      : ""}
                 </Link>
               ))}
             </div>

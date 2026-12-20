@@ -5,9 +5,15 @@ import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { pipeline } from "node:stream/promises";
+import sharp from "sharp";
 import { prisma } from "@/lib/db";
 import { getStorageDriver, makePlaybackKey } from "@/lib/storage";
-import { storeThumbnail, THUMB_VERSION, VIDEO_COVER_MAX } from "@/lib/media-variants";
+import {
+  BLACK_FRAME_LUMINANCE,
+  storeThumbnail,
+  VIDEO_COVER_MAX,
+  VIDEO_COVER_VERSION,
+} from "@/lib/media-variants";
 
 const MAX_EDGE = 1280;
 const MAX_TRANSCODE_MS = 30 * 60_000;
@@ -69,8 +75,13 @@ function runFfmpeg(command: string, args: string[], timeoutMs: number): Promise<
   });
 }
 
-/** ffmpeg 没有 ffprobe 时也能从 -i 的 stderr 里读到编码。 */
-function probeVideoCodec(command: string, file: string): Promise<string | null> {
+export type VideoProbe = {
+  codec: string | null;
+  durationSeconds: number | null;
+};
+
+/** ffmpeg 没有 ffprobe 时也能从 -i 的 stderr 里读到编码和时长。 */
+export function probeVideoInfo(command: string, file: string): Promise<VideoProbe> {
   return new Promise((resolve) => {
     const child = spawn(command, ["-hide_banner", "-i", file], {
       stdio: ["ignore", "ignore", "pipe"],
@@ -82,17 +93,24 @@ function probeVideoCodec(command: string, file: string): Promise<string | null> 
     });
     const timer = setTimeout(() => {
       child.kill("SIGKILL");
-      resolve(null);
+      resolve({ codec: null, durationSeconds: null });
     }, 15_000);
     timer.unref();
     child.on("error", () => {
       clearTimeout(timer);
-      resolve(null);
+      resolve({ codec: null, durationSeconds: null });
     });
     child.on("close", () => {
       clearTimeout(timer);
-      const match = /Video:\s*([a-zA-Z0-9_]+)/.exec(stderr);
-      resolve(match ? match[1].toLowerCase() : null);
+      const codecMatch = /Video:\s*([a-zA-Z0-9_]+)/.exec(stderr);
+      const durationMatch = /Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)/.exec(stderr);
+      const duration = durationMatch
+        ? Number(durationMatch[1]) * 3600 + Number(durationMatch[2]) * 60 + Number(durationMatch[3])
+        : null;
+      resolve({
+        codec: codecMatch ? codecMatch[1].toLowerCase() : null,
+        durationSeconds: duration && Number.isFinite(duration) && duration > 0 ? duration : null,
+      });
     });
   });
 }
@@ -125,7 +143,7 @@ async function claimNextVideo() {
         // 旧的 480px 封面：按新规格重做一次，版本号写回后不会再领到。
         thumbnailStatus: "READY",
         thumbnailKey: { not: null },
-        thumbnailVersion: { lt: THUMB_VERSION },
+        thumbnailVersion: { lt: VIDEO_COVER_VERSION },
       },
       orderBy: { createdAt: "asc" },
     }));
@@ -134,7 +152,7 @@ async function claimNextVideo() {
   const needsCoverUpgrade =
     candidate.thumbnailStatus === "READY" &&
     candidate.thumbnailKey !== null &&
-    candidate.thumbnailVersion < THUMB_VERSION;
+    candidate.thumbnailVersion < VIDEO_COVER_VERSION;
 
   const data: {
     playbackStatus?: string;
@@ -173,22 +191,44 @@ async function markSkipped(id: string, reason: string): Promise<void> {
     .catch(() => undefined);
 }
 
-function coverTimestamp(durationSeconds: number | null): number {
-  if (!durationSeconds) return 1;
-  return Math.max(
-    0.5,
-    Math.min(durationSeconds * (0.15 + Math.random() * 0.7), durationSeconds - 0.1),
+/**
+ * 封面候选时间点。固定顺序、不再随机：开头/结尾容易是黑场或淡入淡出，
+ * 先取 25% 和 50% 附近，再补其他位置；时长未知时按秒尝试。
+ */
+const COVER_SEEK_FRACTIONS = [0.25, 0.5, 0.15, 0.7, 0.4];
+
+export function coverCandidateTimes(durationSeconds: number | null): number[] {
+  if (!durationSeconds || !Number.isFinite(durationSeconds) || durationSeconds <= 0) {
+    return [0.5, 1.5, 2.5, 3.5];
+  }
+  const safeEnd = Math.max(0, durationSeconds - 0.1);
+  if (durationSeconds <= 0.6) {
+    return Array.from(new Set([0, Math.min(durationSeconds * 0.5, safeEnd)]));
+  }
+  const times = COVER_SEEK_FRACTIONS.map((fraction) =>
+    Math.max(0, Math.min(durationSeconds * fraction, safeEnd)),
   );
+  return Array.from(new Set(times.map((time) => Math.round(time * 100) / 100)));
 }
 
-async function generateCover(
+/** 判断帧是否接近纯黑：用平均亮度而不是只看文件大小。 */
+export async function frameLuminance(buffer: Buffer): Promise<number> {
+  try {
+    const stats = await sharp(buffer, { failOn: "none" }).stats();
+    const channels = stats.channels.slice(0, 3);
+    if (channels.length === 0) return 0;
+    return channels.reduce((sum, channel) => sum + channel.mean, 0) / channels.length;
+  } catch {
+    return 0;
+  }
+}
+
+async function extractCoverFrame(
   ffmpeg: string,
   inputPath: string,
-  tempDir: string,
-  media: NonNullable<Awaited<ReturnType<typeof claimNextVideo>>>,
-) {
-  const driver = await getStorageDriver(media.storageDriver);
-  const posterPath = path.join(tempDir, "poster.jpg");
+  timeSeconds: number,
+  posterPath: string,
+): Promise<Buffer | null> {
   try {
     await runFfmpeg(
       ffmpeg,
@@ -198,20 +238,84 @@ async function generateCover(
         "-loglevel",
         "error",
         "-ss",
-        String(coverTimestamp(media.durationSeconds)),
+        String(timeSeconds),
         "-i",
         inputPath,
         "-frames:v",
         "1",
+        "-an",
+        "-sn",
         "-vf",
         `scale='min(${VIDEO_COVER_MAX},iw)':-2`,
         "-q:v",
         "3",
         posterPath,
       ],
-      60_000,
+      45_000,
     );
-    const thumb = await storeThumbnail(await readFile(posterPath), driver, VIDEO_COVER_MAX);
+    const buffer = await readFile(posterPath);
+    return buffer.byteLength > 0 ? buffer : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 抽取多个时间点，跳过黑屏帧，优先选第一个非黑帧；
+ * 如果整段视频都偏暗，则选亮度最高的一帧，而不是留下纯黑封面。
+ */
+export async function pickCoverFrame(
+  ffmpeg: string,
+  inputPath: string,
+  tempDir: string,
+  durationSeconds: number | null,
+): Promise<Buffer> {
+  const candidates = coverCandidateTimes(durationSeconds);
+  const frames: { buffer: Buffer; luminance: number }[] = [];
+  for (let index = 0; index < candidates.length; index += 1) {
+    const buffer = await extractCoverFrame(
+      ffmpeg,
+      inputPath,
+      candidates[index],
+      path.join(tempDir, `poster-${index}.jpg`),
+    );
+    if (!buffer) continue;
+    frames.push({ buffer, luminance: await frameLuminance(buffer) });
+  }
+
+  const firstVisible = frames.find((frame) => frame.luminance >= BLACK_FRAME_LUMINANCE);
+  if (firstVisible) return firstVisible.buffer;
+  if (frames.length > 0) {
+    return frames.reduce((best, frame) => (frame.luminance > best.luminance ? frame : best)).buffer;
+  }
+
+  // 时长未知或时间点都越界时，至少尝试第一帧。
+  const fallback = await extractCoverFrame(
+    ffmpeg,
+    inputPath,
+    0,
+    path.join(tempDir, "poster-fallback.jpg"),
+  );
+  if (fallback) return fallback;
+  throw new Error("无法提取视频封面帧");
+}
+
+async function generateCover(
+  ffmpeg: string,
+  inputPath: string,
+  tempDir: string,
+  media: NonNullable<Awaited<ReturnType<typeof claimNextVideo>>>,
+  probedDuration: number | null,
+) {
+  const driver = await getStorageDriver(media.storageDriver);
+  try {
+    const poster = await pickCoverFrame(
+      ffmpeg,
+      inputPath,
+      tempDir,
+      media.durationSeconds ?? probedDuration,
+    );
+    const thumb = await storeThumbnail(poster, driver, VIDEO_COVER_MAX);
     if (!thumb) throw new Error("无法写入视频封面");
     await prisma.media.update({
       where: { id: media.id },
@@ -220,7 +324,7 @@ async function generateCover(
         thumbnailWidth: thumb.width,
         thumbnailHeight: thumb.height,
         thumbnailStatus: "READY",
-        thumbnailVersion: THUMB_VERSION,
+        thumbnailVersion: VIDEO_COVER_VERSION,
         thumbnailError: null,
       },
     });
@@ -282,12 +386,18 @@ async function processVideo(media: NonNullable<Awaited<ReturnType<typeof claimNe
     await streamToFile(object.stream, inputPath);
 
     // 封面和压缩互不影响：封面失败，原视频仍能正常打开。
-    if (shouldCover) await generateCover(ffmpeg, inputPath, tempDir, media);
+    const needsProbe = shouldTranscode || (shouldCover && !media.durationSeconds);
+    const probe = needsProbe
+      ? await probeVideoInfo(ffmpeg, inputPath)
+      : { codec: null, durationSeconds: null };
+    if (shouldCover) {
+      await generateCover(ffmpeg, inputPath, tempDir, media, probe.durationSeconds);
+    }
 
     if (!shouldTranscode) return;
 
     const maxEdge = Math.max(media.width || 0, media.height || 0);
-    const codec = await probeVideoCodec(ffmpeg, inputPath);
+    const codec = probe.codec;
     const safeContainer = media.mimeType === "video/mp4" || media.mimeType === "video/webm";
     const safeCodec = codec !== null && SAFE_CODECS.has(codec);
     if (

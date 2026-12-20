@@ -127,7 +127,11 @@ export async function saveProfileAction(
       where: {
         id,
         householdId: context.household.id,
-        OR: [{ visibility: "HOUSEHOLD" }, { linkedUserId: context.user.id }],
+        OR: [
+          { visibility: "HOUSEHOLD" },
+          { linkedUserId: context.user.id },
+          { createdBy: context.user.id },
+        ],
       },
     });
     if (!existing) return { error: "档案不存在或没有权限" };
@@ -150,6 +154,7 @@ export async function saveProfileAction(
       data: {
         ...payload,
         householdId: context.household.id,
+        createdBy: context.user.id,
       },
     });
     profileId = created.id;

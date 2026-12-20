@@ -90,7 +90,9 @@ model HouseholdMember {
 model FamilyProfile {
   id               String    @id @default(cuid())
   householdId      String
-  profileType      String // PERSON | PET
+  /// 创建者。仅自己可见的档案需要靠它让创建者仍能看到自己的档案。
+  createdBy        String?
+  profileType      String // PERSON | FRIEND | PET
   name             String
   avatarMediaId    String?
   birthday         DateTime?
@@ -116,6 +118,7 @@ model FamilyProfile {
 
   @@index([householdId, profileType])
   @@index([avatarMediaId])
+  @@index([createdBy])
 }
 
 model Asset {

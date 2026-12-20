@@ -19,6 +19,14 @@ export function EntryCard({
   const dayLabel = formatDayLabel(entry.occurredAt, timezone);
   const hasMedia = entry.media.length > 0;
   const typeLabel = ENTRY_TYPE_LABEL[entry.entryType] || "记录";
+  // 单张图/视频按原始宽高比展示，竖屏内容不再被裁成横向；比例限制在合理范围内。
+  const single = entry.media.length === 1 ? entry.media[0] : null;
+  const singleRatio =
+    single?.width && single?.height
+      ? Math.min(Math.max(single.width / single.height, 3 / 4), 16 / 9)
+      : compact
+        ? 16 / 10
+        : 4 / 3;
 
   return (
     <article className="card card-organic group overflow-hidden transition hover:border-line-strong">
@@ -35,11 +43,10 @@ export function EntryCard({
               return (
                 <div
                   key={media.id}
+                  style={entry.media.length === 1 ? { aspectRatio: singleRatio } : undefined}
                   className={`relative overflow-hidden bg-raised ${
                     entry.media.length === 1
-                      ? compact
-                        ? "aspect-[16/10]"
-                        : "aspect-[4/3]"
+                      ? ""
                       : isWide
                         ? "col-span-2 aspect-[2/1]"
                         : "aspect-square"

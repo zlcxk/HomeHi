@@ -36,7 +36,7 @@ export function ProfilePicker({
 
       {options.length === 0 ? (
         <div className="flex items-center justify-between gap-3 rounded-2xl border border-dashed border-line-strong px-3.5 py-3">
-          <p className="text-[12px] text-faint">还没有家人或宠物档案</p>
+          <p className="text-[12px] text-faint">还没有成员或好友档案</p>
           <Link href="/profiles" className="btn btn-outline btn-sm">
             <Plus size={13} /> 添加
           </Link>
@@ -66,6 +66,8 @@ export function ProfilePicker({
                 {option.name}
                 {option.profileType === "PET" ? (
                   <span className={`text-[9.5px] ${active ? "text-paper/60" : "text-faint"}`}>宠物</span>
+                ) : option.profileType === "FRIEND" ? (
+                  <span className={`text-[9.5px] ${active ? "text-paper/60" : "text-faint"}`}>好友</span>
                 ) : null}
               </button>
             );

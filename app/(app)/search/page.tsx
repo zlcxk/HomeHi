@@ -25,7 +25,7 @@ const SEARCH_TYPES = [
   { value: "media", label: "照片" },
   { value: "events", label: "日程" },
   { value: "tasks", label: "待办" },
-  { value: "profiles", label: "家人与宠物" },
+  { value: "profiles", label: "成员与好友" },
   { value: "assets", label: "物品与资产" },
 ] as const;
 
@@ -288,7 +288,7 @@ export default async function SearchPage({
       {show("profiles") && profiles.length > 0 ? (
         <section className="mb-8">
           <h2 className="mb-2.5 flex items-center gap-1.5 text-[13px] font-semibold">
-            <Users size={14} className="text-faint" /> 家人与宠物
+            <Users size={14} className="text-faint" /> 成员与好友
           </h2>
           <div className="grid gap-2 sm:grid-cols-2">
             {profiles.map((profile) => (
@@ -309,7 +309,12 @@ export default async function SearchPage({
                 <div className="min-w-0">
                   <p className="truncate text-[13px] font-medium">{profile.name}</p>
                   <p className="truncate text-[10.5px] text-faint">
-                    {profile.species || (profile.profileType === "PET" ? "宠物" : "家庭成员")}
+                    {profile.species ||
+                      (profile.profileType === "PET"
+                        ? "宠物"
+                        : profile.profileType === "FRIEND"
+                          ? "好友"
+                          : "家庭成员")}
                   </p>
                 </div>
               </Link>

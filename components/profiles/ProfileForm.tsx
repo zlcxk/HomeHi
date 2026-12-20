@@ -62,7 +62,7 @@ export function ProfileForm({
         </button>
         <p className="eyebrow">{initial ? "Edit profile" : "New profile"}</p>
         <h1 className="font-display mt-1.5 text-[32px] leading-tight">
-          {initial ? "编辑档案" : "添加一位家人"}
+          {initial ? "编辑档案" : "添加一位成员"}
         </h1>
       </header>
 
@@ -70,9 +70,10 @@ export function ProfileForm({
         {initial ? <input type="hidden" name="id" value={initial.id} /> : null}
         <input type="hidden" name="profileType" value={type} />
 
-        <div className="grid grid-cols-2 gap-1 rounded-2xl border border-line bg-surface p-1">
+        <div className="grid grid-cols-3 gap-1 rounded-2xl border border-line bg-surface p-1">
           {[
             { value: "PERSON", label: "家人" },
+            { value: "FRIEND", label: "好友" },
             { value: "PET", label: "宠物" },
           ].map((option) => (
             <button
@@ -128,7 +129,9 @@ export function ProfileForm({
               defaultValue={initial?.name || ""}
               required
               maxLength={40}
-              placeholder={type === "PET" ? "它叫什么？" : "怎么称呼"}
+              placeholder={
+                type === "PET" ? "它叫什么？" : type === "FRIEND" ? "好友怎么称呼" : "怎么称呼"
+              }
               className="field"
             />
           </div>
@@ -214,7 +217,11 @@ export function ProfileForm({
 
           <div>
             <label className="label" htmlFor="profile-joined">
-              {type === "PET" ? "到家日" : "加入这个家的日子"}
+              {type === "PET"
+                ? "到家日"
+                : type === "FRIEND"
+                  ? "认识的日子"
+                  : "加入这个家的日子"}
             </label>
             <input
               id="profile-joined"

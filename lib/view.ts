@@ -8,7 +8,7 @@ import type { ProfileOption } from "@/components/pickers/ProfilePicker";
 export async function profileOptions(context: AppContext): Promise<ProfileOption[]> {
   const profiles = await prisma.familyProfile.findMany({
     where: profileWhere({ userId: context.user.id, householdId: context.household.id }),
-    orderBy: [{ profileType: "asc" }, { createdAt: "asc" }],
+    orderBy: [{ createdAt: "asc" }],
     select: {
       id: true,
       name: true,
@@ -16,6 +16,11 @@ export async function profileOptions(context: AppContext): Promise<ProfileOption
       avatarMediaId: true,
     },
   });
+  // 记录时通常先选家人，再是好友，最后是宠物。
+  const typeOrder: Record<string, number> = { PERSON: 0, FRIEND: 1, PET: 2 };
+  profiles.sort(
+    (a, b) => (typeOrder[a.profileType] ?? 3) - (typeOrder[b.profileType] ?? 3),
+  );
 
   const avatarIds = profiles.map((profile) => profile.avatarMediaId).filter((id): id is string => Boolean(id));
   const avatars = avatarIds.length

@@ -40,7 +40,7 @@ const sideItems = [
   { href: "/travel", label: "旅行", icon: Compass },
   { href: "/tasks", label: "待办", icon: ListTodo },
   { href: "/topics", label: "家庭议题", icon: MessagesSquare },
-  { href: "/profiles", label: "家人与宠物", icon: Users },
+  { href: "/profiles", label: "成员与好友", icon: Users },
   { href: "/assets", label: "物品与资产", icon: Boxes },
   { href: "/search", label: "搜索", icon: Search },
 ];

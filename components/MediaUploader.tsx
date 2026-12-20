@@ -50,86 +50,131 @@ async function extractVideoInfo(file: File): Promise<{
     video.muted = true;
     video.playsInline = true;
     const url = URL.createObjectURL(file);
-    video.src = url;
+
     let settled = false;
     let timer = 0;
+    let width: number | null = null;
+    let height: number | null = null;
+    let durationSeconds: number | null = null;
+    let best: { blob: Blob; luminance: number } | null = null;
 
-    const finish = (result: {
-      width: number | null;
-      height: number | null;
-      durationSeconds: number | null;
-      poster?: Blob;
-    }) => {
+    const finish = (poster?: Blob) => {
       if (settled) return;
       settled = true;
       window.clearTimeout(timer);
       URL.revokeObjectURL(url);
-      resolve(result);
+      resolve({ width, height, durationSeconds, poster });
     };
 
-    timer = window.setTimeout(() => {
-      finish({
-        width: video.videoWidth || null,
-        height: video.videoHeight || null,
-        durationSeconds: Number.isFinite(video.duration) ? video.duration : null,
+    timer = window.setTimeout(() => finish(best?.blob), 10_000);
+
+    const seekTo = (time: number) =>
+      new Promise<boolean>((resolveSeek) => {
+        let seekTimer = 0;
+        const cleanup = () => {
+          window.clearTimeout(seekTimer);
+          video.removeEventListener("seeked", onSeeked);
+          video.removeEventListener("error", onError);
+        };
+        const onSeeked = () => {
+          cleanup();
+          resolveSeek(true);
+        };
+        const onError = () => {
+          cleanup();
+          resolveSeek(false);
+        };
+        video.addEventListener("seeked", onSeeked);
+        video.addEventListener("error", onError);
+        seekTimer = window.setTimeout(() => {
+          cleanup();
+          resolveSeek(false);
+        }, 2500);
+        try {
+          video.currentTime = Math.max(0, time);
+        } catch {
+          cleanup();
+          resolveSeek(false);
+        }
       });
-    }, 5000);
 
-    video.onloadedmetadata = () => {
-      try {
-        const duration = Number.isFinite(video.duration) ? video.duration : 0;
-        // 跳过开头和结尾各 15%，在中间随机取一帧作为封面。
-        const start = duration > 2 ? duration * 0.15 : 0.01;
-        const end = duration > 2 ? duration * 0.85 : Math.max(start, duration - 0.05);
-        video.currentTime = start + Math.random() * Math.max(0, end - start);
-      } catch {
-        finish({
-          width: video.videoWidth || null,
-          height: video.videoHeight || null,
-          durationSeconds: Number.isFinite(video.duration) ? video.duration : null,
-        });
-      }
-    };
+    const captureFrames = async (times: number[]) => {
+      const canvas = document.createElement("canvas");
+      const sample = document.createElement("canvas");
+      sample.width = 32;
+      sample.height = 32;
+      const sampleCtx = sample.getContext("2d", { willReadFrequently: true });
 
-    video.onseeked = () => {
-      try {
-        const w = video.videoWidth;
-        const h = video.videoHeight;
-        if (!w || !h) throw new Error("no frame");
+      for (const time of times) {
+        if (settled) return;
+        if (!(await seekTo(time))) continue;
+        if (settled) return;
+        const w = video.videoWidth || width;
+        const h = video.videoHeight || height;
+        if (!w || !h) continue;
         const scale = Math.min(1, 1280 / w);
-        const canvas = document.createElement("canvas");
         canvas.width = Math.round(w * scale);
         canvas.height = Math.round(h * scale);
         const ctx = canvas.getContext("2d");
-        if (!ctx) throw new Error("no ctx");
+        if (!ctx) continue;
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        canvas.toBlob(
-          (blob) => {
-            finish({
-              width: w,
-              height: h,
-              durationSeconds: Number.isFinite(video.duration) ? video.duration : null,
-              poster: blob || undefined,
-            });
-          },
-          "image/jpeg",
-          0.82,
-        );
-      } catch {
-        finish({
-          width: video.videoWidth || null,
-          height: video.videoHeight || null,
-          durationSeconds: Number.isFinite(video.duration) ? video.duration : null,
+
+        // 取几帧里最亮的一帧，避开开头/场景切换时的黑屏。
+        let luminance = 0;
+        try {
+          if (sampleCtx) {
+            sampleCtx.drawImage(canvas, 0, 0, sample.width, sample.height);
+            const data = sampleCtx.getImageData(0, 0, sample.width, sample.height).data;
+            let total = 0;
+            for (let index = 0; index < data.length; index += 4) {
+              total += data[index] * 0.299 + data[index + 1] * 0.587 + data[index + 2] * 0.114;
+            }
+            luminance = total / (data.length / 4);
+          }
+        } catch {
+          luminance = 0;
+        }
+
+        const blob = await new Promise<Blob | null>((resolveBlob) => {
+          canvas.toBlob(resolveBlob, "image/jpeg", 0.82);
         });
+        if (blob && (!best || luminance > best.luminance)) {
+          best = { blob, luminance };
+        }
       }
+      finish(best?.blob);
     };
 
-    video.onerror = () =>
-      finish({
-        width: null,
-        height: null,
-        durationSeconds: null,
-      });
+    video.addEventListener("loadedmetadata", () => {
+      try {
+        width = video.videoWidth || null;
+        height = video.videoHeight || null;
+        durationSeconds = Number.isFinite(video.duration) ? video.duration : null;
+        if (!width || !height) {
+          finish();
+          return;
+        }
+        const duration = durationSeconds ?? 0;
+        const times =
+          duration > 2
+            ? Array.from(
+                new Set(
+                  [0.25, 0.5, 0.7].map((fraction) =>
+                    Math.max(0, Math.min(duration * fraction, duration - 0.1)),
+                  ),
+                ),
+              )
+            : duration > 0
+              ? [duration * 0.5, Math.min(0.05, duration * 0.2)]
+              : [0.01];
+        void captureFrames(times);
+      } catch {
+        finish();
+      }
+    });
+    video.addEventListener("error", () => finish());
+
+    video.src = url;
   });
 }
 

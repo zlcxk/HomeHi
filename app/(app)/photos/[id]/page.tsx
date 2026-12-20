@@ -98,7 +98,7 @@ export default async function PhotoDetailPage({ params }: { params: Promise<{ id
         </div>
       </header>
 
-      <div className="relative overflow-hidden rounded-[24px] bg-black">
+      <div className="relative">
         {media.mediaType === "VIDEO" ? (
           <VideoPlayer
             src={videoSrc}
@@ -108,27 +108,31 @@ export default async function PhotoDetailPage({ params }: { params: Promise<{ id
                 ? `/api/media/${media.id}/thumb?v=${encodeURIComponent(media.thumbnailKey)}`
                 : null
             }
-            videoClassName="max-h-[76vh] w-full"
+            width={media.width ?? media.thumbnailWidth}
+            height={media.height ?? media.thumbnailHeight}
+            maxHeight="76vh"
           />
         ) : (
-          <>
-            <img
-              src={`/api/media/${media.id}/display?v=${media.displaySize ?? media.fileSize}`}
-              alt={media.caption || "照片"}
-              width={media.displayWidth ?? media.width ?? undefined}
-              height={media.displayHeight ?? media.height ?? undefined}
-              decoding="async"
-              className="max-h-[76vh] w-full object-contain"
-            />
-            <a
-              href={`/api/media/${media.id}/file?v=${media.fileSize}`}
-              target="_blank"
-              rel="noreferrer"
-              className="absolute bottom-2.5 right-2.5 rounded-full bg-black/45 px-3 py-1.5 text-[10.5px] text-white backdrop-blur transition hover:bg-black/65"
-            >
-              查看原图
-            </a>
-          </>
+          <div className="flex justify-center">
+            <div className="relative inline-block max-w-full">
+              <img
+                src={`/api/media/${media.id}/display?v=${media.displaySize ?? media.fileSize}`}
+                alt={media.caption || "照片"}
+                width={media.displayWidth ?? media.width ?? undefined}
+                height={media.displayHeight ?? media.height ?? undefined}
+                decoding="async"
+                className="block max-h-[76vh] w-auto max-w-full rounded-[24px] object-contain"
+              />
+              <a
+                href={`/api/media/${media.id}/file?v=${media.fileSize}`}
+                target="_blank"
+                rel="noreferrer"
+                className="absolute bottom-2.5 right-2.5 rounded-full bg-black/45 px-3 py-1.5 text-[10.5px] text-white backdrop-blur transition hover:bg-black/65"
+              >
+                查看原图
+              </a>
+            </div>
+          </div>
         )}
 
         {prev ? (

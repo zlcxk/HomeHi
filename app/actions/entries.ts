@@ -92,7 +92,7 @@ export async function saveEntryAction(
         select: { id: true },
       })
     : [];
-  if (profiles.length !== data.profileIds.length) return { error: "有家庭成员档案不可用" };
+  if (profiles.length !== data.profileIds.length) return { error: "有成员档案不可用" };
 
   if (id) {
     const existing = await prisma.entry.findUnique({ where: { id } });

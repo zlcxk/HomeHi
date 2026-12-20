@@ -38,7 +38,8 @@ export default async function ProfilesPage() {
       )
     : new Set<string>();
 
-  const people = profiles.filter((profile) => profile.profileType !== "PET");
+  const people = profiles.filter((profile) => profile.profileType === "PERSON");
+  const friends = profiles.filter((profile) => profile.profileType === "FRIEND");
   const pets = profiles.filter((profile) => profile.profileType === "PET");
 
   function ProfileCard({ profile }: { profile: (typeof profiles)[number] }) {
@@ -67,9 +68,11 @@ export default async function ProfilesPage() {
           <p className="mt-0.5 truncate text-[11.5px] text-muted">
             {profile.profileType === "PET"
               ? [profile.species, profile.breed].filter(Boolean).join(" · ") || "家里的宠物"
-              : profile.linkedUser
-                ? "家庭管理员"
-                : age || "家庭成员"}
+              : profile.profileType === "FRIEND"
+                ? age || "好友"
+                : profile.linkedUser
+                  ? "家庭管理员"
+                  : age || "家庭成员"}
             {age && profile.profileType === "PET" ? ` · ${age}` : ""}
           </p>
           {countdown !== null ? (
@@ -90,7 +93,7 @@ export default async function ProfilesPage() {
   return (
     <div>
       <PageHeader
-        title="家人与宠物"
+        title="成员与好友"
         eyebrow="Our people"
         action={
           <Link href="/profiles/new" className="btn btn-primary btn-sm">
@@ -102,7 +105,8 @@ export default async function ProfilesPage() {
       {profiles.length === 0 ? (
         <EmptyState
           icon={<Users strokeWidth={1.7} />}
-          title="还没有家人的档案"
+          title="还没有成员档案"
+          description="添加家人、好友或宠物，记录时就能选择相关的人。"
           action={
             <Link href="/profiles/new" className="btn btn-primary btn-sm">
               <Plus size={14} /> 新建档案
@@ -118,6 +122,19 @@ export default async function ProfilesPage() {
               </h2>
               <div className="grid gap-2 sm:grid-cols-2">
                 {people.map((profile) => (
+                  <ProfileCard key={profile.id} profile={profile} />
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          {friends.length > 0 ? (
+            <section>
+              <h2 className="mb-2.5 text-[13px] font-semibold">
+                好友 <span className="font-normal text-faint">{friends.length}</span>
+              </h2>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {friends.map((profile) => (
                   <ProfileCard key={profile.id} profile={profile} />
                 ))}
               </div>

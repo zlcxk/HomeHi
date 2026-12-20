@@ -49,7 +49,11 @@ export function taskWhere(viewer: Viewer): Prisma.TaskWhereInput {
 export function profileWhere(viewer: Viewer): Prisma.FamilyProfileWhereInput {
   return {
     householdId: viewer.householdId,
-    OR: [{ visibility: "HOUSEHOLD" }, { linkedUserId: viewer.userId }],
+    OR: [
+      { visibility: "HOUSEHOLD" },
+      { linkedUserId: viewer.userId },
+      { createdBy: viewer.userId },
+    ],
   };
 }
 

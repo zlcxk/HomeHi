@@ -130,7 +130,7 @@ export const taskSchema = z.object({
 });
 
 export const profileSchema = z.object({
-  profileType: z.enum(["PERSON", "PET"]),
+  profileType: z.enum(["PERSON", "FRIEND", "PET"]),
   name: z.string().trim().min(1, "请填写名字").max(40, "名字过长"),
   birthday: z.string().optional().default(""),
   birthdayMode: z.enum(["SOLAR", "LUNAR"]).optional().default("SOLAR"),

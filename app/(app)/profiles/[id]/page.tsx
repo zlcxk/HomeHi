@@ -154,7 +154,13 @@ export default async function ProfileDetailPage({ params }: { params: Promise<{ 
         <div className="flex items-center gap-5">
           <Avatar name={profile.name} src={avatarUrl} size={84} ring />
           <div className="min-w-0">
-            <p className="eyebrow">{profile.profileType === "PET" ? "Pet" : "Family"}</p>
+            <p className="eyebrow">
+              {profile.profileType === "PET"
+                ? "Pet"
+                : profile.profileType === "FRIEND"
+                  ? "Friend"
+                  : "Family"}
+            </p>
             <h1 className="font-display mt-1 text-[36px] leading-none tracking-tight">{profile.name}</h1>
             <p className="mt-2 text-[12px] text-muted">
               {[profile.species, profile.breed].filter(Boolean).join(" · ")}
@@ -164,7 +170,9 @@ export default async function ProfileDetailPage({ params }: { params: Promise<{ 
               {!profile.species && !profile.breed && !age
                 ? profile.linkedUser
                   ? "家庭成员"
-                  : "家里的成员"
+                  : profile.profileType === "FRIEND"
+                    ? "好友"
+                    : "家里的成员"
                 : ""}
             </p>
           </div>
@@ -183,7 +191,12 @@ export default async function ProfileDetailPage({ params }: { params: Promise<{ 
           ) : null}
           {profile.joinedDate ? (
             <span className="chip">
-              {profile.profileType === "PET" ? "到家" : "加入"} {formatDateFull(profile.joinedDate, timezone)}
+              {profile.profileType === "PET"
+                ? "到家"
+                : profile.profileType === "FRIEND"
+                  ? "认识"
+                  : "加入"}{" "}
+              {formatDateFull(profile.joinedDate, timezone)}
             </span>
           ) : null}
           {isSelf ? <span className="chip chip-active">这是你</span> : null}

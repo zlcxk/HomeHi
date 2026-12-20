@@ -83,6 +83,7 @@ export async function createInitialHousehold(input: SetupInput): Promise<SetupRe
         data: {
           householdId: household.id,
           profileType: "PERSON",
+          createdBy: user.id,
           name: input.displayName,
           linkedUserId: user.id,
           visibility: "HOUSEHOLD",
