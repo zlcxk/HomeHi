@@ -88,13 +88,7 @@ export default async function TripDetailPage({ params }: { params: Promise<{ id:
       })
     : null;
 
-  const canSeeMedia = (media: {
-    status: string;
-    visibility: string;
-    uploadedBy: string;
-  }) =>
-    media.status === "ACTIVE" &&
-    (media.visibility === "HOUSEHOLD" || media.uploadedBy === context.user.id);
+  const canSeeMedia = (media: { status: string }) => media.status === "ACTIVE";
 
   const progress = tripProgress(trip.places);
   const regions = tripRegions(trip.places);

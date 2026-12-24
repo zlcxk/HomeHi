@@ -30,6 +30,7 @@ export default async function ProfilesPage() {
               id: { in: avatarIds },
               householdId: context.household.id,
               status: "ACTIVE",
+              OR: [{ visibility: "HOUSEHOLD" }, { uploadedBy: context.user.id }],
             },
             select: { id: true },
           })
@@ -60,7 +61,7 @@ export default async function ProfilesPage() {
           <div className="flex items-center gap-2">
             <p className="truncate text-[15px] font-semibold">{profile.name}</p>
             {profile.profileType === "PET" ? <PawPrint size={12} className="text-faint" /> : null}
-            {false ? (
+            {profile.visibility === "PRIVATE" ? (
               <span className="rounded-full bg-raised px-1.5 py-0.5 text-[9px] text-faint">私密</span>
             ) : null}
           </div>

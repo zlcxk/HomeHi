@@ -49,6 +49,7 @@ export default async function ProfileDetailPage({ params }: { params: Promise<{ 
             id: profile.avatarMediaId,
             householdId: context.household.id,
             status: "ACTIVE",
+            OR: [{ visibility: "HOUSEHOLD" }, { uploadedBy: context.user.id }],
           },
           select: { id: true },
         })
@@ -58,11 +59,13 @@ export default async function ProfileDetailPage({ params }: { params: Promise<{ 
         householdId: context.household.id,
         status: "ACTIVE",
         mediaType: "IMAGE",
+        OR: [{ visibility: "HOUSEHOLD" }, { uploadedBy: context.user.id }],
         entryLinks: {
           some: {
             entry: {
               status: "PUBLISHED",
               profiles: { some: { profileId: id } },
+              OR: [{ visibility: "HOUSEHOLD" }, { createdBy: context.user.id }],
             },
           },
         },
@@ -75,6 +78,7 @@ export default async function ProfileDetailPage({ params }: { params: Promise<{ 
       where: {
         householdId: context.household.id,
         status: "ACTIVE",
+        OR: [{ visibility: "HOUSEHOLD" }, { createdBy: context.user.id }],
       },
       take: 300,
     }),
@@ -82,6 +86,7 @@ export default async function ProfileDetailPage({ params }: { params: Promise<{ 
       where: {
         householdId: context.household.id,
         status: "TODO",
+        AND: [{ OR: [{ visibility: "HOUSEHOLD" }, { createdBy: context.user.id }] }],
       },
       take: 200,
     }),
@@ -130,7 +135,7 @@ export default async function ProfileDetailPage({ params }: { params: Promise<{ 
           <Link href={`/profiles/${profile.id}/edit`} className="icon-btn icon-btn-plain" aria-label="编辑">
             <Pencil size={16} />
           </Link>
-          {!profile.linkedUserId ? (
+          {context.role === "OWNER" && !profile.linkedUserId ? (
             <form action={deleteProfileAction}>
               <input type="hidden" name="id" value={profile.id} />
               <ConfirmButton

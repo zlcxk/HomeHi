@@ -39,16 +39,28 @@ export default async function TodayPage() {
   const dayStart = DateTime.now().setZone(timezone).startOf("day");
   const dayEnd = dayStart.endOf("day");
   const weekEnd = dayStart.plus({ days: 7 }).endOf("day");
+  const dayStartUtc = dayStart.toUTC().toJSDate();
+  const dayEndUtc = dayEnd.toUTC().toJSDate();
+  const weekEndUtc = weekEnd.toUTC().toJSDate();
 
-  const [events, tasks, profiles, topics, recentRows, onThisDayRows, photos, demoSetting] = await Promise.all([
+  const [events, overdueTasks, todayTasks, upcomingTasks, overdueTaskCount, profiles, topics, recentRows, onThisDayRows, photos, demoSetting] = await Promise.all([
     prisma.calendarEvent.findMany({
       where: {
         householdId: context.household.id,
         status: "ACTIVE",
-        OR: [{ visibility: "HOUSEHOLD" }, { createdBy: context.user.id }],
+        OR: [
+          {
+            recurrenceType: "NONE",
+            startsAt: { gte: dayStartUtc, lte: weekEndUtc },
+          },
+          {
+            recurrenceType: { not: "NONE" },
+            startsAt: { lte: weekEndUtc },
+            OR: [{ recurrenceUntil: null }, { recurrenceUntil: { gte: dayStartUtc } }],
+          },
+        ],
       },
       orderBy: { startsAt: "asc" },
-      take: 400,
       select: {
         id: true,
         title: true,
@@ -68,26 +80,37 @@ export default async function TodayPage() {
       where: {
         householdId: context.household.id,
         status: "TODO",
-        dueAt: { not: null, lte: dayEnd.toJSDate() },
-        AND: [{ OR: [{ visibility: "HOUSEHOLD" }, { createdBy: context.user.id }] }],
+        dueAt: { not: null, lt: dayStartUtc },
       },
       orderBy: [{ priority: "desc" }, { dueAt: "asc" }],
-      take: 30,
-      select: {
-        id: true,
-        title: true,
-        location: true,
-        dueAt: true,
-        priority: true,
-        assigneeUserId: true,
-      },
+      take: 8,
+      select: { id: true, title: true, location: true, dueAt: true, priority: true, assigneeUserId: true },
     }),
-    prisma.familyProfile.findMany({
+    prisma.task.findMany({
       where: {
         householdId: context.household.id,
-        birthday: { not: null },
-        OR: [{ visibility: "HOUSEHOLD" }, { linkedUserId: context.user.id }],
+        status: "TODO",
+        dueAt: { gte: dayStartUtc, lte: dayEndUtc },
       },
+      orderBy: [{ priority: "desc" }, { dueAt: "asc" }],
+      take: 50,
+      select: { id: true, title: true, location: true, dueAt: true, priority: true, assigneeUserId: true },
+    }),
+    prisma.task.findMany({
+      where: {
+        householdId: context.household.id,
+        status: "TODO",
+        dueAt: { gt: dayEndUtc, lte: weekEndUtc },
+      },
+      orderBy: [{ dueAt: "asc" }, { priority: "desc" }],
+      take: 30,
+      select: { id: true, title: true, location: true, dueAt: true, priority: true, assigneeUserId: true },
+    }),
+    prisma.task.count({
+      where: { householdId: context.household.id, status: "TODO", dueAt: { not: null, lt: dayStartUtc } },
+    }),
+    prisma.familyProfile.findMany({
+      where: { householdId: context.household.id, birthday: { not: null } },
       select: {
         id: true,
         name: true,
@@ -145,7 +168,6 @@ export default async function TodayPage() {
         householdId: context.household.id,
         status: "ACTIVE",
         mediaType: "IMAGE",
-        OR: [{ visibility: "HOUSEHOLD" }, { uploadedBy: context.user.id }],
       },
       orderBy: [{ takenAt: "desc" }, { createdAt: "desc" }],
       take: 8,
@@ -172,7 +194,7 @@ export default async function TodayPage() {
         location: event.location,
       });
     }
-    if (upcomingItems.length < 6) {
+    {
       const next = occurrencesBetween(
         event.startsAt,
         rule,
@@ -193,7 +215,7 @@ export default async function TodayPage() {
     }
   }
 
-  for (const task of tasks) {
+  for (const task of [...overdueTasks, ...todayTasks]) {
     if (!task.dueAt) continue;
     todayItems.push({
       key: `task-${task.id}`,
@@ -204,7 +226,17 @@ export default async function TodayPage() {
       href: "/tasks",
       meta: task.priority === "IMPORTANT" ? "重要待办" : "待办",
       location: task.location,
-      overdue: DateTime.fromJSDate(task.dueAt, { zone: timezone }).toMillis() < dayStart.toMillis(),
+      overdue: task.dueAt.getTime() < dayStart.toMillis(),
+    });
+  }
+  for (const task of upcomingTasks) {
+    if (!task.dueAt) continue;
+    upcomingItems.push({
+      key: `task-${task.id}`,
+      title: task.title,
+      at: task.dueAt,
+      isAllDay: false,
+      href: "/tasks",
     });
   }
 
@@ -222,7 +254,7 @@ export default async function TodayPage() {
   const recent = recentRows.map((entry) => toEntryCard(entry, viewer));
   const onThisDay = onThisDayRows.map((entry) => toEntryCard(entry, viewer));
   const nextUp = todayItems.find((item) => item.at && item.at.getTime() >= now.getTime());
-  const overdueCount = todayItems.filter((item) => item.overdue).length;
+  const overdueCount = overdueTaskCount;
   const firstName = context.user.displayName.trim().split(/\s+/)[0] || context.user.displayName;
   const dayIsEmpty = todayItems.length === 0 && birthdaysToday.length === 0;
   const lifeIsEmpty = recent.length === 0 && photos.length === 0;
