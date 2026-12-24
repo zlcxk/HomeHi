@@ -260,8 +260,8 @@ export default async function TodayPage() {
   const lifeIsEmpty = recent.length === 0 && photos.length === 0;
 
   return (
-    <div>
-      <header className="mb-6 flex items-end justify-between gap-4">
+    <div className="page-today">
+      <header className="today-page-header mb-6 flex items-end justify-between gap-4">
         <div>
           <p className="eyebrow">{context.household.name} · HomeHi</p>
           <h1 className="font-display mt-1.5 text-[30px] leading-[1.04] tracking-[-0.02em] sm:text-[40px]">
@@ -290,9 +290,9 @@ export default async function TodayPage() {
         </div>
       ) : null}
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
-        <div className="min-w-0">
-      <section className="mb-8">
+      <div className="today-layout grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+        <div className="today-primary min-w-0">
+      <section className="today-section today-agenda mb-8">
         <div className="mb-2.5 flex items-baseline justify-between gap-3">
           <h2 className="flex items-center gap-2 font-display text-[19px] leading-tight">
             今天要做什么
@@ -389,7 +389,7 @@ export default async function TodayPage() {
       </section>
 
       {upcomingItems.length > 0 ? (
-        <section className="mb-8">
+        <section className="today-section today-upcoming mb-8">
           <div className="mb-2.5 flex items-baseline justify-between">
             <h2 className="font-display text-[19px] leading-tight">接下来几天</h2>
             <Link href="/calendar" className="text-[11.5px] text-faint transition hover:text-ink">
@@ -417,8 +417,8 @@ export default async function TodayPage() {
       ) : null}
 
         </div>
-        <div className="min-w-0">
-      <section className="mb-8">
+        <div className="today-secondary min-w-0">
+      <section className="today-section today-recent mb-8">
         <div className="mb-2.5 flex items-baseline justify-between">
           <h2 className="font-display text-[19px] leading-tight">最近的生活</h2>
           <Link href="/timeline" className="text-[11.5px] text-faint transition hover:text-ink">
@@ -463,7 +463,7 @@ export default async function TodayPage() {
       </section>
 
       {topics.length > 0 ? (
-        <section className="mb-8">
+        <section className="today-section today-topics mb-8">
           <div className="mb-2.5 flex items-baseline justify-between">
             <h2 className="font-display text-[19px] leading-tight">家庭话题</h2>
             <Link href="/topics" className="text-[11.5px] text-faint transition hover:text-ink">
@@ -494,7 +494,7 @@ export default async function TodayPage() {
       ) : null}
 
       {onThisDay.length > 0 ? (
-        <section className="mb-8">
+        <section className="today-section today-memory mb-8">
           <div className="mb-2.5 flex items-baseline justify-between">
             <h2 className="font-display text-[19px] leading-tight">那年今天</h2>
           </div>

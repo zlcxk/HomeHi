@@ -1270,3 +1270,605 @@ html[data-style="swiss"] .task-row:hover { border-left-color: var(--accent); bac
 html[data-style="editorial"] .media-tile,
 html[data-style="editorial"] .album-cover { border-radius: 1rem; }
 html[data-style="editorial"] .entry-card { border-radius: 1.8rem 1.8rem 1.8rem .9rem; }
+
+
+/* ==========================================================================
+   HomeHi 2.1 — Visual identity and interaction language
+   Classic (editorial) intentionally inherits the 2.0 presentation unchanged.
+   The other styles alter page composition as well as surface treatments.
+   ========================================================================== */
+
+/* Shared page hooks. These selectors are deliberately scoped so the Classic
+   experience and focused composition pages keep their existing geometry. */
+.page-today,
+.page-calendar,
+.page-photos,
+.page-tasks,
+.page-profiles {
+  --page-motion: 180ms;
+}
+.today-page-header,
+.calendar-page-header {
+  position: relative;
+}
+.media-grid-items {
+  grid-auto-flow: dense;
+}
+
+/* Memphis: an expressive scrapbook with offset blocks and geometric rhythm. */
+html[data-style="memphis"] .page-today .today-page-header {
+  padding: 0 0 1.15rem;
+  border-bottom: 3px solid var(--ink);
+}
+html[data-style="memphis"] .page-today .today-page-header::after {
+  content: "FAMILY / DAILY";
+  align-self: flex-end;
+  position: absolute;
+  right: 0;
+  bottom: .2rem;
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .16em;
+}
+html[data-style="memphis"] .today-layout {
+  gap: 1.35rem;
+}
+html[data-style="memphis"] .today-section h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  font-weight: 850;
+  letter-spacing: -.035em;
+}
+html[data-style="memphis"] .today-agenda .card,
+html[data-style="memphis"] .today-upcoming .card,
+html[data-style="memphis"] .today-topics .card {
+  border: 2px solid var(--ink);
+  border-radius: .8rem;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+html[data-style="memphis"] .today-recent .entry-card:nth-child(odd) {
+  border-radius: .65rem 1.6rem .65rem .65rem;
+}
+html[data-style="memphis"] .today-recent .entry-card:nth-child(even) {
+  transform: rotate(.35deg);
+}
+html[data-style="memphis"] .page-calendar .calendar-board {
+  padding: .9rem;
+  border: 2px solid var(--ink);
+  border-radius: .9rem;
+  box-shadow: 6px 6px 0 var(--ink);
+}
+html[data-style="memphis"] .page-calendar .calendar-days-grid {
+  gap: .35rem;
+}
+html[data-style="memphis"] .page-calendar .calendar-day-cell {
+  border: 1.5px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  border-radius: .45rem;
+  box-shadow: 1px 1px 0 color-mix(in srgb, var(--ink) 16%, transparent);
+}
+html[data-style="memphis"] .page-calendar .calendar-day-cell[aria-current="date"] {
+  border: 2px solid var(--ink);
+  background: var(--lime) !important;
+  color: #211b2b !important;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+html[data-style="memphis"] .page-photos .photo-album-strip {
+  padding-top: .35rem;
+}
+html[data-style="memphis"] .page-photos .album-cover {
+  border: 2px solid var(--ink);
+  border-radius: .5rem;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+html[data-style="memphis"] .page-photos .media-grid-items {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .45rem;
+}
+html[data-style="memphis"] .page-photos .media-tile:nth-child(7n + 2) {
+  border-radius: .35rem 1.2rem .35rem .35rem;
+}
+html[data-style="memphis"] .page-photos .media-tile:nth-child(7n + 5) {
+  border-radius: 1.2rem .35rem .35rem .35rem;
+}
+html[data-style="memphis"] .page-tasks .task-section > .task-list {
+  border: 2px solid var(--ink);
+  border-radius: .75rem;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+html[data-style="memphis"] .page-tasks .task-section:nth-of-type(2n) .task-row:nth-child(odd) {
+  background: color-mix(in srgb, var(--lime) 12%, transparent);
+}
+html[data-style="memphis"] .page-profiles .profile-grid {
+  gap: 1rem;
+}
+html[data-style="memphis"] .page-profiles .profile-card {
+  border: 2px solid var(--ink);
+  border-radius: .8rem;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+/* Pop Art: comic panels, punchy type and strong graphic framing. */
+html[data-style="pop-art"] .page-today .today-page-header,
+html[data-style="pop-art"] .page-calendar .calendar-page-header {
+  padding-bottom: 1rem;
+  border-bottom: 4px solid var(--ink);
+}
+html[data-style="pop-art"] .page-today .today-page-header h1,
+html[data-style="pop-art"] .page-calendar .calendar-page-header h1 {
+  font-weight: 950;
+  letter-spacing: -.055em;
+}
+html[data-style="pop-art"] .today-section h2,
+html[data-style="pop-art"] .page-tasks .task-section h2,
+html[data-style="pop-art"] .page-profiles section h2 {
+  text-transform: uppercase;
+  letter-spacing: .025em;
+  font-weight: 900;
+}
+html[data-style="pop-art"] .today-agenda .card,
+html[data-style="pop-art"] .today-upcoming .card,
+html[data-style="pop-art"] .today-topics .card,
+html[data-style="pop-art"] .page-tasks .task-list {
+  border: 3px solid var(--ink);
+  border-radius: .45rem;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+html[data-style="pop-art"] .page-calendar .calendar-board {
+  border: 3px solid var(--ink);
+  border-radius: .5rem;
+  box-shadow: 6px 6px 0 var(--ink);
+}
+html[data-style="pop-art"] .page-calendar .calendar-weekdays span {
+  color: var(--ink);
+  font-weight: 900;
+  text-transform: uppercase;
+}
+html[data-style="pop-art"] .page-calendar .calendar-day-cell {
+  border: 1.5px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  border-radius: .25rem;
+  font-weight: 800;
+}
+html[data-style="pop-art"] .page-calendar .calendar-day-cell[aria-current="date"] {
+  border: 3px solid var(--ink);
+  background: var(--accent) !important;
+  color: #fff !important;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+html[data-style="pop-art"] .page-photos .media-grid-items {
+  gap: .5rem;
+}
+html[data-style="pop-art"] .page-photos .media-tile {
+  border: 2px solid var(--ink);
+  border-radius: .2rem;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+html[data-style="pop-art"] .page-photos .media-tile:nth-child(6n + 2) {
+  transform: rotate(1deg);
+}
+html[data-style="pop-art"] .page-photos .media-tile:nth-child(6n + 5) {
+  transform: rotate(-1deg);
+}
+html[data-style="pop-art"] .page-tasks .task-row {
+  border-bottom: 1px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+}
+html[data-style="pop-art"] .page-tasks .task-complete-button {
+  border: 2px solid var(--ink);
+  border-radius: .25rem;
+}
+html[data-style="pop-art"] .page-profiles .profile-card {
+  border: 2px solid var(--ink);
+  border-radius: .45rem;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+/* Clay: tactile, layered surfaces and recessed controls. */
+html[data-style="clay"] .page-today .today-page-header {
+  padding: 1.2rem 1.3rem;
+  border-radius: 1.7rem;
+  background: var(--surface);
+  box-shadow: 8px 9px 20px color-mix(in srgb, var(--ink) 10%, transparent),
+    -6px -6px 18px color-mix(in srgb, var(--surface) 92%, transparent);
+}
+html[data-style="clay"] .today-layout {
+  gap: 2rem;
+}
+html[data-style="clay"] .today-agenda .card,
+html[data-style="clay"] .today-upcoming .card,
+html[data-style="clay"] .today-topics .card,
+html[data-style="clay"] .page-tasks .task-list,
+html[data-style="clay"] .page-calendar .calendar-board {
+  border: 0;
+  border-radius: 1.55rem;
+  box-shadow: 8px 9px 20px color-mix(in srgb, var(--ink) 10%, transparent),
+    -6px -6px 18px color-mix(in srgb, var(--surface) 92%, transparent);
+}
+html[data-style="clay"] .page-calendar .calendar-board {
+  padding: .8rem;
+}
+html[data-style="clay"] .page-calendar .calendar-day-cell {
+  border-radius: 1rem;
+}
+html[data-style="clay"] .page-calendar .calendar-day-cell[aria-current="date"] {
+  background: var(--accent) !important;
+  color: var(--accent-ink) !important;
+  box-shadow: inset 3px 3px 7px color-mix(in srgb, var(--ink) 18%, transparent),
+    inset -3px -3px 7px color-mix(in srgb, var(--surface) 22%, transparent);
+}
+html[data-style="clay"] .page-photos .media-grid-items {
+  gap: .55rem;
+}
+html[data-style="clay"] .page-photos .media-tile,
+html[data-style="clay"] .page-photos .album-cover,
+html[data-style="clay"] .page-profiles .profile-card {
+  border: 0;
+  border-radius: 1.3rem;
+  box-shadow: 7px 8px 18px color-mix(in srgb, var(--ink) 11%, transparent),
+    -5px -5px 14px color-mix(in srgb, var(--surface) 90%, transparent);
+}
+html[data-style="clay"] .page-tasks .task-row {
+  min-height: 66px;
+}
+html[data-style="clay"] .page-tasks .task-complete-button {
+  border: 0;
+  box-shadow: inset 2px 2px 5px color-mix(in srgb, var(--ink) 12%, transparent),
+    inset -2px -2px 5px color-mix(in srgb, var(--surface) 85%, transparent);
+}
+
+/* Swiss: editorial grid, crisp rules and deliberately quiet surfaces. */
+html[data-style="swiss"] .page-today .today-page-header,
+html[data-style="swiss"] .page-calendar .calendar-page-header {
+  padding-bottom: 1.2rem;
+  border-bottom: 2px solid var(--ink);
+}
+html[data-style="swiss"] .today-layout {
+  gap: 2.5rem;
+}
+html[data-style="swiss"] .today-section h2,
+html[data-style="swiss"] .page-tasks .task-section h2,
+html[data-style="swiss"] .page-profiles section h2 {
+  font-family: var(--style-display-font);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+@media (min-width: 1024px) {
+  html[data-style="swiss"] .today-primary {
+    padding-right: 1.75rem;
+    border-right: 1px solid var(--line-strong);
+  }
+}
+html[data-style="swiss"] .today-agenda .card,
+html[data-style="swiss"] .today-upcoming .card,
+html[data-style="swiss"] .today-topics .card,
+html[data-style="swiss"] .page-tasks .task-list,
+html[data-style="swiss"] .page-calendar .calendar-board {
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+  box-shadow: none;
+}
+html[data-style="swiss"] .page-calendar .calendar-board {
+  padding: .5rem;
+}
+html[data-style="swiss"] .page-calendar .calendar-days-grid {
+  gap: 0;
+}
+html[data-style="swiss"] .page-calendar .calendar-day-cell {
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+html[data-style="swiss"] .page-calendar .calendar-day-cell[aria-current="date"] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  background: var(--accent-soft) !important;
+  color: var(--ink) !important;
+}
+html[data-style="swiss"] .page-photos .media-grid-items {
+  gap: 3px;
+}
+html[data-style="swiss"] .page-photos .media-tile,
+html[data-style="swiss"] .page-photos .album-cover {
+  border-radius: .15rem;
+}
+html[data-style="swiss"] .page-tasks .task-list {
+  border-radius: 0;
+}
+html[data-style="swiss"] .page-tasks .task-row {
+  border-left: 3px solid transparent;
+  border-bottom: 1px solid var(--line);
+}
+html[data-style="swiss"] .page-tasks .task-row[data-done="true"] {
+  border-left-color: var(--sage);
+}
+html[data-style="swiss"] .page-profiles .profile-grid {
+  gap: 0;
+}
+html[data-style="swiss"] .page-profiles .profile-card {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Deliberate press feedback: each non-Classic language has its own tactile response. */
+html[data-style="memphis"] .btn:active,
+html[data-style="memphis"] .icon-btn:active,
+html[data-style="memphis"] .chip:active,
+html[data-style="memphis"] .tabbar-create:active {
+  transform: translate(3px, 3px) !important;
+  box-shadow: none !important;
+}
+html[data-style="pop-art"] .btn:active,
+html[data-style="pop-art"] .icon-btn:active,
+html[data-style="pop-art"] .chip:active,
+html[data-style="pop-art"] .tabbar-create:active {
+  transform: translate(4px, 4px) rotate(-.5deg) !important;
+  box-shadow: none !important;
+}
+html[data-style="clay"] .btn:active,
+html[data-style="clay"] .icon-btn:active,
+html[data-style="clay"] .chip:active,
+html[data-style="clay"] .tabbar-create:active,
+html[data-style="clay"] .page-tasks .task-complete-button:active {
+  transform: translateY(2px) scale(.97) !important;
+  box-shadow: inset 3px 3px 7px color-mix(in srgb, var(--ink) 15%, transparent),
+    inset -3px -3px 7px color-mix(in srgb, var(--surface) 75%, transparent) !important;
+}
+html[data-style="swiss"] .btn:active,
+html[data-style="swiss"] .icon-btn:active,
+html[data-style="swiss"] .chip:active,
+html[data-style="swiss"] .tabbar-create:active {
+  transform: translateY(1px) !important;
+  box-shadow: none !important;
+}
+
+/* Cross-style focus and hover polish; reduced-motion preferences remain respected
+   by the base media query above. */
+.btn:focus-visible,
+.icon-btn:focus-visible,
+.chip:focus-visible,
+.media-tile:focus-visible,
+.calendar-day-cell:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-style="memphis"] .page-photos .media-tile:hover {
+    transform: translateY(-3px) rotate(0deg);
+  }
+  html[data-style="pop-art"] .page-photos .media-tile:hover {
+    transform: translateY(-4px) rotate(0deg);
+  }
+  html[data-style="clay"] .page-photos .media-tile:hover,
+  html[data-style="clay"] .page-profiles .profile-card:hover {
+    transform: translateY(-3px);
+  }
+  html[data-style="swiss"] .page-photos .media-tile:hover {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+@keyframes homehi-task-check {
+  0% { transform: scale(.72); opacity: .55; }
+  68% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.page-tasks .task-row[data-done="true"] .task-complete-button {
+  animation: homehi-task-check 260ms cubic-bezier(.2,.8,.2,1) both;
+}
+
+/* Theme picker previews are miniature compositions, not color-only swatches. */
+.style-preview {
+  display: block;
+  height: 112px;
+  overflow: hidden;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+}
+.preview-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 12px;
+}
+.preview-brand-mark {
+  width: 34px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+.preview-window-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+.preview-window-dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+.preview-canvas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 25%;
+  gap: 6px;
+  height: 78px;
+  padding-top: 7px;
+}
+.preview-main,
+.preview-aside {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+.preview-title {
+  width: 62%;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--ink);
+}
+.preview-kicker {
+  width: 35%;
+  height: 3px;
+  background: var(--muted);
+  opacity: .65;
+}
+.preview-feature {
+  display: flex;
+  min-height: 37px;
+  gap: 5px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+}
+.preview-feature-image {
+  width: 38%;
+  flex: none;
+  border-radius: 4px;
+  background: linear-gradient(135deg, var(--accent-soft), var(--lime-soft));
+}
+.preview-feature-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+.preview-feature-copy i,
+.preview-row i,
+.preview-aside i {
+  display: block;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--muted);
+  opacity: .65;
+}
+.preview-feature-copy i:last-child { width: 62%; }
+.preview-row {
+  display: flex;
+  gap: 4px;
+}
+.preview-row i {
+  height: 13px;
+  flex: 1;
+  background: var(--raised);
+  border: 1px solid var(--line);
+}
+.preview-aside i {
+  height: 14px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+}
+.style-preview--editorial {
+  border-radius: 14px 14px 14px 5px;
+}
+.style-preview--editorial .preview-feature {
+  border-radius: 12px 12px 12px 4px;
+}
+.style-preview--memphis {
+  border: 2px solid #211b2b;
+  border-radius: 8px;
+  background-color: #fff5dc;
+  box-shadow: 3px 3px 0 #211b2b;
+}
+.style-preview--memphis .preview-canvas {
+  grid-template-columns: 1fr 34%;
+}
+.style-preview--memphis .preview-title {
+  height: 10px;
+  width: 76%;
+  background: #f04491;
+  transform: rotate(-1deg);
+}
+.style-preview--memphis .preview-feature {
+  border: 2px solid #211b2b;
+  border-radius: 4px;
+  box-shadow: 2px 2px 0 #211b2b;
+}
+.style-preview--memphis .preview-row i:nth-child(2) {
+  background: #d8f2ed;
+  transform: translateY(3px);
+}
+.style-preview--pop-art {
+  border: 3px solid #171717;
+  border-radius: 4px;
+  background-color: #fff4b5;
+  background-image: radial-gradient(#171717 1px, transparent 1.5px);
+  background-size: 8px 8px;
+  box-shadow: 3px 3px 0 #171717;
+}
+.style-preview--pop-art .preview-title {
+  width: 82%;
+  height: 11px;
+  border-radius: 0;
+  background: #ed302c;
+}
+.style-preview--pop-art .preview-feature {
+  border: 2px solid #171717;
+  border-radius: 2px;
+  box-shadow: 2px 2px 0 #171717;
+}
+.style-preview--pop-art .preview-aside i:first-child {
+  height: 22px;
+  background: #ed302c;
+}
+.style-preview--clay {
+  border: 0;
+  border-radius: 18px;
+  background: #f0edff;
+  box-shadow: inset 4px 4px 10px #d8d1ed, inset -4px -4px 10px #fff;
+}
+.style-preview--clay .preview-feature,
+.style-preview--clay .preview-row i,
+.style-preview--clay .preview-aside i {
+  border: 0;
+  border-radius: 9px;
+  box-shadow: 3px 3px 7px #d8d1ed, -3px -3px 7px #fff;
+}
+.style-preview--clay .preview-feature-image {
+  border-radius: 8px;
+}
+.style-preview--swiss {
+  border: 1px solid #cfd4ce;
+  border-radius: 3px;
+  background: #f5f5f1;
+}
+.style-preview--swiss .preview-canvas {
+  grid-template-columns: 1fr 20%;
+  gap: 4px;
+}
+.style-preview--swiss .preview-title {
+  width: 90%;
+  height: 5px;
+  border-radius: 0;
+  background: #202321;
+}
+.style-preview--swiss .preview-feature {
+  border-radius: 2px;
+  border-color: #aeb6af;
+  box-shadow: none;
+}
+.style-preview--swiss .preview-row i,
+.style-preview--swiss .preview-aside i {
+  border-radius: 0;
+  border-color: #b9c0ba;
+  box-shadow: none;
+}
+
+@media (max-width: 640px) {
+  html[data-style="memphis"] .page-today .today-page-header,
+  html[data-style="pop-art"] .page-today .today-page-header,
+  html[data-style="clay"] .page-today .today-page-header,
+  html[data-style="swiss"] .page-today .today-page-header {
+    margin-inline: -2px;
+  }
+  html[data-style="swiss"] .page-photos .media-grid-items {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

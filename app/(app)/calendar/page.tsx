@@ -142,8 +142,8 @@ export default async function CalendarPage({
       : selectedLunar.dayText;
 
   return (
-    <div>
-      <header className="mb-5">
+    <div className="page-calendar">
+      <header className="calendar-page-header mb-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="eyebrow">Calendar</p>
@@ -176,8 +176,8 @@ export default async function CalendarPage({
       </header>
 
       <CalendarSwipe prevHref={prevHref} nextHref={nextHref}>
-        <div className="card mb-6 overflow-hidden p-2 sm:p-3">
-          <div className="grid grid-cols-7 pb-1">
+        <div className="card calendar-board mb-6 overflow-hidden p-2 sm:p-3">
+          <div className="calendar-weekdays grid grid-cols-7 pb-1">
             {WEEKDAYS.map((label, index) => (
               <span
                 key={label}
@@ -189,7 +189,7 @@ export default async function CalendarPage({
               </span>
             ))}
           </div>
-          <div className="grid grid-cols-7 gap-1">
+          <div className="calendar-days-grid grid grid-cols-7 gap-1">
             {grid.map((day) => {
               const key = day.toFormat("yyyy-MM-dd");
               const inMonth = day.hasSame(monthBase, "month");
