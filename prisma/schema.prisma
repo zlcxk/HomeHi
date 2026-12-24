@@ -1,5 +1,5 @@
 // HomeHi data model — SQLite for zero-setup local use.
-// All timestamps are stored as UTC. Visibility is one of HOUSEHOLD | PRIVATE.
+// All timestamps are stored as UTC. Legacy visibility columns remain for compatibility; new content is household-shared.
 // String enums are used because SQLite does not support Prisma enums.
 
 generator client {
@@ -27,6 +27,7 @@ model User {
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
   lastLoginAt       DateTime?
+  emailVerifiedAt   DateTime?
   visualStyle       String    @default("editorial")
   appearanceMode    String    @default("system")
 
@@ -106,7 +107,7 @@ model HouseholdMember {
 model FamilyProfile {
   id               String    @id @default(cuid())
   householdId      String
-  /// 创建者。仅自己可见的档案需要靠它让创建者仍能看到自己的档案。
+  /// 创建者归属信息，用于贡献展示与审计，不再用于家庭成员之间的访问控制。
   createdBy        String?
   profileType      String // PERSON | FRIEND | PET
   name             String

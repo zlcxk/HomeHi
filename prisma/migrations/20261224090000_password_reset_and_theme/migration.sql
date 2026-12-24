@@ -1,5 +1,6 @@
 ALTER TABLE "User" ADD COLUMN "visualStyle" TEXT NOT NULL DEFAULT 'editorial';
 ALTER TABLE "User" ADD COLUMN "appearanceMode" TEXT NOT NULL DEFAULT 'system';
+ALTER TABLE "User" ADD COLUMN "emailVerifiedAt" DATETIME;
 
 CREATE TABLE "PasswordResetToken" (
     "id" TEXT NOT NULL PRIMARY KEY,

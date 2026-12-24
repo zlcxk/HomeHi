@@ -232,7 +232,7 @@ export async function resetPasswordAction(
     if (claimed.count !== 1) return false;
     await tx.user.update({
       where: { id: token.userId },
-      data: { passwordHash, sessionVersion: { increment: 1 } },
+      data: { passwordHash, emailVerifiedAt: now, sessionVersion: { increment: 1 } },
     });
     await tx.passwordResetToken.deleteMany({
       where: { userId: token.userId, id: { not: token.id } },
