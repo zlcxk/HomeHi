@@ -654,7 +654,7 @@ model Trip {
   links     TripLink[]
 
   // 同一个账号重复启用同一模板时复用已有旅行，避免重复初始化事项。
-  @@unique([householdId, createdBy, templateId])
+  @@unique([householdId, templateId])
   @@index([householdId, kind])
   @@index([householdId, startDate])
   @@index([coverMediaId])
