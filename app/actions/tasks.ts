@@ -68,7 +68,7 @@ export async function saveTaskAction(
     recurrenceType: formString(formData, "recurrenceType") || "NONE",
     recurrenceInterval: Number(formString(formData, "recurrenceInterval") || 1),
     recurrenceUntil: formString(formData, "recurrenceUntil"),
-    visibility: formString(formData, "visibility") || "HOUSEHOLD",
+    visibility: "HOUSEHOLD",
     reminderOffsets: formNumberArray(formData, "reminderOffsets"),
   });
   if (!parsed.success) return { error: firstError(parsed.error) };
@@ -97,7 +97,6 @@ export async function saveTaskAction(
     if (
       !existing ||
       existing.householdId !== context.household.id ||
-      (existing.visibility === "PRIVATE" && existing.createdBy !== context.user.id)
     ) {
       return { error: "待办不存在或没有编辑权限" };
     }
@@ -113,7 +112,7 @@ export async function saveTaskAction(
         recurrenceType: data.recurrenceType,
         recurrenceInterval: data.recurrenceInterval,
         recurrenceUntil,
-        visibility: data.visibility,
+        visibility: "HOUSEHOLD",
         relatedProfileIds: relatedProfileIds.length ? JSON.stringify(relatedProfileIds) : null,
         relatedAssetIds: relatedAssetIds.length ? JSON.stringify(relatedAssetIds) : null,
         status: existing.status === "CANCELLED" ? "TODO" : existing.status,
@@ -133,7 +132,7 @@ export async function saveTaskAction(
         recurrenceType: data.recurrenceType,
         recurrenceInterval: data.recurrenceInterval,
         recurrenceUntil,
-        visibility: data.visibility,
+        visibility: "HOUSEHOLD",
         relatedProfileIds: relatedProfileIds.length ? JSON.stringify(relatedProfileIds) : null,
         relatedAssetIds: relatedAssetIds.length ? JSON.stringify(relatedAssetIds) : null,
       },
@@ -172,7 +171,6 @@ export async function toggleTaskAction(formData: FormData): Promise<void> {
   if (
     !task ||
     task.householdId !== context.household.id ||
-    (task.visibility === "PRIVATE" && task.createdBy !== context.user.id)
   ) {
     redirect("/tasks");
   }

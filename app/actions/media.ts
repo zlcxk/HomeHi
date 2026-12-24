@@ -63,7 +63,7 @@ export async function updateMediaAction(
   const parsed = mediaUpdateSchema.safeParse({
     caption: formString(formData, "caption"),
     favorite: formString(formData, "favorite") === "true",
-    visibility: formString(formData, "visibility") || "HOUSEHOLD",
+    visibility: "HOUSEHOLD",
   });
   if (!parsed.success) return { error: firstError(parsed.error) };
 
@@ -71,19 +71,13 @@ export async function updateMediaAction(
   if (!media || !canViewMedia(media, { userId: context.user.id, householdId: context.household.id })) {
     return { error: "照片不存在或没有权限" };
   }
-  if (media.uploadedBy !== context.user.id && context.role !== "OWNER") {
-    return { error: "只有上传者可以修改这张照片" };
-  }
 
   await prisma.media.update({
     where: { id },
     data: {
       caption: parsed.data.caption || null,
       favorite: parsed.data.favorite,
-      visibility: parsed.data.visibility,
-      // 可见性变化后旧的去重归属不再成立；释放它，避免后续上传
-      // 复用一条已经改变权限范围的媒体。
-      ...(media.visibility !== parsed.data.visibility ? { dedupeScope: null } : {}),
+      visibility: "HOUSEHOLD",
     },
   });
   revalidatePhotoSurfaces(id);
@@ -110,7 +104,6 @@ export async function deleteMediaAction(formData: FormData): Promise<void> {
   if (
     !media ||
     media.householdId !== context.household.id ||
-    (media.uploadedBy !== context.user.id && context.role !== "OWNER")
   ) {
     redirect("/photos");
   }
@@ -128,7 +121,6 @@ export async function restoreMediaAction(formData: FormData): Promise<void> {
   if (
     !media ||
     media.householdId !== context.household.id ||
-    (media.uploadedBy !== context.user.id && context.role !== "OWNER")
   ) {
     redirect("/trash");
   }
@@ -149,7 +141,6 @@ export async function purgeMediaAction(formData: FormData): Promise<void> {
   if (
     !media ||
     media.householdId !== context.household.id ||
-    (media.uploadedBy !== context.user.id && context.role !== "OWNER")
   ) {
     redirect("/trash");
   }
@@ -236,7 +227,7 @@ export async function addMediaToAlbumAction(
       id: { in: mediaIds },
       householdId: context.household.id,
       status: "ACTIVE",
-      OR: [{ visibility: "HOUSEHOLD" }, { uploadedBy: context.user.id }],
+      
     },
     select: { id: true },
   });
