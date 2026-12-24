@@ -55,12 +55,12 @@ export function ThemeToggle({ initialStyle, initialMode }: {
   function chooseStyle(next: VisualStyle) {
     setStyle(next);
     applyStyle(next);
-    startTransition(() => { void updateAppearanceAction(next, mode); });
+    startTransition(async () => { await updateAppearanceAction(next, mode); });
   }
   function chooseMode(next: AppearanceMode) {
     setMode(next);
     applyMode(next);
-    startTransition(() => { void updateAppearanceAction(style, next); });
+    startTransition(async () => { await updateAppearanceAction(style, next); });
   }
 
   const modes: { value: AppearanceMode; label: string; icon: typeof Sun }[] = [
