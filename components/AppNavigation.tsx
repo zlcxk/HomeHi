@@ -161,6 +161,7 @@ export function AppNavigation({
                           ? "bg-accent-soft/80 font-semibold text-ink"
                           : "text-muted hover:bg-raised hover:text-ink"
                       }`}
+                      aria-current={isActive ? "page" : undefined}
                     >
                       <Icon size={17} strokeWidth={1.8} className={isActive ? "text-accent" : ""} />
                       {item.label}

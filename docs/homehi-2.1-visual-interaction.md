@@ -2,7 +2,7 @@
 
 ## Design contract
 
-- `editorial` is the Classic baseline. Its page geometry and existing visual treatment must remain unchanged.
+- `editorial` is the Default baseline (shown to users as “默认”). Its page geometry and existing visual treatment must remain unchanged.
 - `memphis`, `pop-art`, `clay`, and `swiss` are independent presentation systems, not palette swaps.
 - Presentation is selected with the existing `html[data-style]` attribute. No schema or persisted preference migration is required.
 - Business actions, data queries, household permissions, server actions, and route semantics remain shared.
@@ -31,3 +31,11 @@
 - Dark mode remains independent from visual style.
 - All new styling is scoped to the four page roots and the four non-Classic data-style values.
 - The theme picker now previews distinct page compositions rather than a single shared placeholder skeleton.
+
+
+## Second implementation pass
+
+- The desktop sidebar and mobile dock now have style-specific material and active-navigation treatments for Memphis, Pop Art, Clay and Swiss.
+- Main page rhythm and module density have additional per-style adjustments.
+- Default remains the unchanged baseline. Existing persisted value `editorial` is retained for backward compatibility.
+- Task completion no longer replays an entrance animation for every already-completed task on each page load; completion interaction remains tactile through the control's pressed state.
