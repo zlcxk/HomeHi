@@ -65,7 +65,7 @@ export async function saveEventAction(
     recurrenceType: formString(formData, "recurrenceType") || "NONE",
     recurrenceInterval: Number(formString(formData, "recurrenceInterval") || 1),
     recurrenceUntil: formString(formData, "recurrenceUntil"),
-    visibility: formString(formData, "visibility") || "HOUSEHOLD",
+    visibility: "HOUSEHOLD",
     reminderOffsets: formNumberArray(formData, "reminderOffsets"),
   });
   if (!parsed.success) return { error: firstError(parsed.error) };
@@ -144,8 +144,7 @@ export async function saveEventAction(
     const existing = await prisma.calendarEvent.findUnique({ where: { id } });
     if (
       !existing ||
-      existing.householdId !== context.household.id ||
-      (existing.visibility === "PRIVATE" && existing.createdBy !== context.user.id)
+      existing.householdId !== context.household.id
     ) {
       return { error: "日程不存在或没有编辑权限" };
     }
@@ -166,7 +165,7 @@ export async function saveEventAction(
         recurrenceType: data.recurrenceType,
         recurrenceInterval: data.recurrenceInterval,
         recurrenceUntil,
-        visibility: data.visibility,
+        visibility: "HOUSEHOLD",
         status: "ACTIVE",
         relatedProfileIds: relatedProfileIds.length ? JSON.stringify(relatedProfileIds) : null,
         relatedAssetIds: relatedAssetIds.length ? JSON.stringify(relatedAssetIds) : null,
@@ -191,7 +190,7 @@ export async function saveEventAction(
         recurrenceType: data.recurrenceType,
         recurrenceInterval: data.recurrenceInterval,
         recurrenceUntil,
-        visibility: data.visibility,
+        visibility: "HOUSEHOLD",
         relatedProfileIds: relatedProfileIds.length ? JSON.stringify(relatedProfileIds) : null,
         relatedAssetIds: relatedAssetIds.length ? JSON.stringify(relatedAssetIds) : null,
       },
@@ -230,8 +229,7 @@ export async function cancelEventAction(formData: FormData): Promise<void> {
   const event = await prisma.calendarEvent.findUnique({ where: { id } });
   if (
     !event ||
-    event.householdId !== context.household.id ||
-    (event.visibility === "PRIVATE" && event.createdBy !== context.user.id)
+    event.householdId !== context.household.id
   ) {
     redirect("/calendar");
   }
@@ -255,8 +253,7 @@ export async function deleteEventAction(formData: FormData): Promise<void> {
   const event = await prisma.calendarEvent.findUnique({ where: { id } });
   if (
     !event ||
-    event.householdId !== context.household.id ||
-    (event.visibility === "PRIVATE" && event.createdBy !== context.user.id)
+    event.householdId !== context.household.id
   ) {
     redirect("/calendar");
   }

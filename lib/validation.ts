@@ -266,6 +266,26 @@ export const changePasswordSchema = z
     path: ["confirmPassword"],
   });
 
+export const passwordResetRequestSchema = z.object({
+  email: z.email("邮箱格式不正确"),
+});
+
+export const resetPasswordSchema = z
+  .object({
+    token: z.string().min(32, "重置链接无效"),
+    newPassword: passwordSchema,
+    confirmPassword: z.string().min(1, "请再次输入新密码"),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "两次输入的新密码不一致",
+    path: ["confirmPassword"],
+  });
+
+export const appearanceSchema = z.object({
+  visualStyle: z.enum(["editorial", "memphis", "pop-art", "clay", "swiss"]),
+  appearanceMode: z.enum(["light", "dark", "system"]),
+});
+
 export const profileSettingsSchema = z.object({
   displayName: z.string().trim().min(1, "请填写称呼").max(40, "称呼过长"),
   timezone: z.string().min(1, "请选择时区"),

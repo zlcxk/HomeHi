@@ -70,10 +70,7 @@ export default async function TrashPage({
         householdId: context.household.id,
         // PURGING 也显示出来：清理中断时用户能看到状态，而不是内容凭空消失。
         status: { in: ["DELETED", "PURGING"] },
-        // OWNER 可以管理共享照片，但不在回收站里展示其他成员的 PRIVATE 媒体。
-        ...(context.role === "OWNER"
-          ? { OR: [{ uploadedBy: context.user.id }, { visibility: "HOUSEHOLD" }] }
-          : { uploadedBy: context.user.id }),
+
       },
       orderBy: { deletedAt: "desc" },
       take: 50,

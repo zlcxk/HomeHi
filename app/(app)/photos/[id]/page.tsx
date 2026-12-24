@@ -5,7 +5,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
-  Lock,
   Trash2,
 } from "lucide-react";
 import { requireContext } from "@/lib/auth";
@@ -30,7 +29,7 @@ export default async function PhotoDetailPage({ params }: { params: Promise<{ id
       uploader: { select: { displayName: true } },
       entryLinks: {
         include: {
-          entry: { select: { id: true, title: true, occurredAt: true, status: true, visibility: true, createdBy: true } },
+          entry: { select: { id: true, title: true, occurredAt: true, status: true } },
         },
       },
     },
@@ -52,12 +51,10 @@ export default async function PhotoDetailPage({ params }: { params: Promise<{ id
   const relatedEntries = media.entryLinks
     .map((link) => link.entry)
     .filter(
-      (entry) =>
-        entry.status === "PUBLISHED" &&
-        (entry.visibility === "HOUSEHOLD" || entry.createdBy === context.user.id),
+      (entry) => entry.status === "PUBLISHED",
     );
 
-  const canEdit = media.uploadedBy === context.user.id || context.role === "OWNER";
+  const canEdit = true;
   const takenAt = media.takenAt ?? media.createdAt;
   const playbackReady = Boolean(media.playbackKey) && media.playbackStatus === "READY";
   const originalVideoSrc = `/api/media/${media.id}/file?v=${media.fileSize}`;
@@ -192,11 +189,6 @@ export default async function PhotoDetailPage({ params }: { params: Promise<{ id
             {media.displaySize ? <span>详情版 {formatBytes(media.displaySize)}</span> : null}
           </>
         )}
-        {media.visibility === "PRIVATE" ? (
-          <span className="inline-flex items-center gap-1">
-            <Lock size={10} /> 仅自己
-          </span>
-        ) : null}
         <span className="ml-auto">{media.uploader.displayName} 上传</span>
       </div>
 

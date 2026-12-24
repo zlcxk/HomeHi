@@ -52,7 +52,7 @@ function TopicCard({ topic, timezone }: { topic: TopicCardData; timezone: string
   return (
     <Link
       href={`/topics/${topic.id}`}
-      className={`card group flex flex-col p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-26px_rgba(80,55,20,0.45)] sm:p-5 ${
+      className={`topic-card card group flex flex-col p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-26px_rgba(80,55,20,0.45)] sm:p-5 ${
         faded ? "opacity-80 hover:opacity-100" : ""
       }`}
     >

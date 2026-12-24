@@ -28,7 +28,7 @@ export async function POST(request: Request) {
       file,
       poster instanceof File ? poster : null,
       {
-        visibility: stringField("visibility") || "HOUSEHOLD",
+        visibility: "HOUSEHOLD",
         clientWidth: stringField("clientWidth"),
         clientHeight: stringField("clientHeight"),
         durationSeconds: stringField("durationSeconds"),

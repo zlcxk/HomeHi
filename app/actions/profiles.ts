@@ -44,7 +44,7 @@ export async function saveProfileAction(
     breed: formString(formData, "breed"),
     gender: formString(formData, "gender"),
     description: formString(formData, "description"),
-    visibility: formString(formData, "visibility") || "HOUSEHOLD",
+    visibility: "HOUSEHOLD",
     avatarMediaId: formString(formData, "avatarMediaId"),
   });
   if (!parsed.success) return { error: firstError(parsed.error) };
@@ -97,7 +97,7 @@ export async function saveProfileAction(
         id: data.avatarMediaId,
         householdId: context.household.id,
         status: "ACTIVE",
-        OR: [{ visibility: "HOUSEHOLD" }, { uploadedBy: context.user.id }],
+        
       },
       select: { id: true },
     });
@@ -118,7 +118,7 @@ export async function saveProfileAction(
     breed: data.profileType === "PET" ? data.breed || null : null,
     gender: data.gender || null,
     description: data.description || null,
-    visibility: data.visibility,
+    visibility: "HOUSEHOLD",
   };
 
   let profileId = id;
@@ -127,20 +127,12 @@ export async function saveProfileAction(
       where: {
         id,
         householdId: context.household.id,
-        OR: [
-          { visibility: "HOUSEHOLD" },
-          { linkedUserId: context.user.id },
-          { createdBy: context.user.id },
-        ],
       },
     });
     if (!existing) return { error: "档案不存在或没有权限" };
-    if (existing.linkedUserId && existing.linkedUserId !== context.user.id && context.role !== "OWNER") {
-      return { error: "只有管理员可以修改成员的档案" };
-    }
     await prisma.$transaction(async (tx) => {
       await tx.familyProfile.update({ where: { id }, data: payload });
-      if (existing.linkedUserId) {
+      if (existing.linkedUserId === context.user.id) {
         // 已关联账号的档案就是这个人：改称呼/头像时同步回账号，
         // 否则时光卡片、议题和导航会继续显示旧身份。
         await tx.user.update({
@@ -167,7 +159,6 @@ export async function saveProfileAction(
 export async function deleteProfileAction(formData: FormData): Promise<void> {
   const context = await getContext();
   if (!context) redirect("/login");
-  if (context.role !== "OWNER") redirect("/profiles");
 
   const id = formString(formData, "id");
   const profile = await prisma.familyProfile.findFirst({

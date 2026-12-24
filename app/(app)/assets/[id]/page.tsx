@@ -58,7 +58,6 @@ export default async function AssetDetailPage({ params }: { params: Promise<{ id
       where: {
         householdId: context.household.id,
         relatedAssetIds: { contains: id },
-        OR: [{ visibility: "HOUSEHOLD" }, { createdBy: context.user.id }],
       },
       orderBy: [{ status: "asc" }, { dueAt: "asc" }],
       take: 60,
@@ -68,7 +67,6 @@ export default async function AssetDetailPage({ params }: { params: Promise<{ id
         householdId: context.household.id,
         status: "ACTIVE",
         relatedAssetIds: { contains: id },
-        OR: [{ visibility: "HOUSEHOLD" }, { createdBy: context.user.id }],
       },
       orderBy: { startsAt: "asc" },
       take: 60,
@@ -79,7 +77,6 @@ export default async function AssetDetailPage({ params }: { params: Promise<{ id
             id: asset.photoMediaId,
             householdId: context.household.id,
             status: "ACTIVE",
-            OR: [{ visibility: "HOUSEHOLD" }, { uploadedBy: context.user.id }],
           },
           select: { id: true },
         })
@@ -202,7 +199,7 @@ export default async function AssetDetailPage({ params }: { params: Promise<{ id
                 <MapPin size={11} /> {asset.location}
               </span>
             ) : null}
-            {asset.visibility === "PRIVATE" ? <span className="text-faint">仅自己可见</span> : null}
+            {false ? <span className="text-faint">仅自己可见</span> : null}
           </div>
 
           <dl className="hairline mt-4 grid grid-cols-2 gap-x-4 gap-y-3 pt-4 text-[12.5px]">

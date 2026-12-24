@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BookOpen,
   Boxes,
@@ -32,17 +32,35 @@ const mobileItems = [
   { href: "/my", label: "我的", icon: UserRound, match: ["/my", "/settings"] },
 ];
 
-const sideItems = [
-  { href: "/today", label: "今日", icon: Sunrise },
-  { href: "/timeline", label: "时光", icon: BookOpen },
-  { href: "/photos", label: "照片", icon: Images },
-  { href: "/calendar", label: "日历", icon: CalendarDays },
-  { href: "/travel", label: "旅行", icon: Compass },
-  { href: "/tasks", label: "待办", icon: ListTodo },
-  { href: "/topics", label: "家庭议题", icon: MessagesSquare },
-  { href: "/profiles", label: "成员与好友", icon: Users },
-  { href: "/assets", label: "物品与资产", icon: Boxes },
-  { href: "/search", label: "搜索", icon: Search },
+const sideGroups = [
+  {
+    label: "日常",
+    items: [
+      { href: "/today", label: "今日", icon: Sunrise },
+      { href: "/calendar", label: "日历", icon: CalendarDays },
+      { href: "/tasks", label: "待办", icon: ListTodo },
+    ],
+  },
+  {
+    label: "记忆",
+    items: [
+      { href: "/timeline", label: "时光", icon: BookOpen },
+      { href: "/photos", label: "照片", icon: Images },
+      { href: "/travel", label: "旅行", icon: Compass },
+    ],
+  },
+  {
+    label: "家庭",
+    items: [
+      { href: "/topics", label: "家庭议题", icon: MessagesSquare },
+      { href: "/profiles", label: "成员与好友", icon: Users },
+      { href: "/assets", label: "物品与资产", icon: Boxes },
+    ],
+  },
+  {
+    label: "探索",
+    items: [{ href: "/search", label: "搜索", icon: Search }],
+  },
 ];
 
 function active(pathname: string, href: string, match?: string[]) {
@@ -63,6 +81,7 @@ export function AppNavigation({
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setOpen(false);
@@ -71,14 +90,46 @@ export function AppNavigation({
   useEffect(() => {
     if (!open) return;
     const original = document.body.style.overflow;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     document.body.style.overflow = "hidden";
+
+    const focusable = () =>
+      Array.from(
+        dialogRef.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      );
+
+    focusable()[0]?.focus();
+
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const nodes = focusable();
+      if (nodes.length === 0) {
+        event.preventDefault();
+        dialogRef.current?.focus();
+        return;
+      }
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
+
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = original;
       window.removeEventListener("keydown", onKey);
+      previousFocus?.focus();
     };
   }, [open]);
 
@@ -92,27 +143,34 @@ export function AppNavigation({
           记录一点
         </button>
 
-        <nav className="mt-6 flex flex-col gap-0.5" aria-label="主导航">
-          {sideItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = active(pathname, item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                prefetch
-                className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] transition ${
-                  isActive
-                    ? "bg-accent-soft/80 font-semibold text-ink"
-                    : "text-muted hover:bg-raised hover:text-ink"
-                }`}
-              >
-                <Icon size={17} strokeWidth={1.8} className={isActive ? "text-accent" : ""} />
-                {item.label}
-                {isActive ? <span className="ml-auto h-1.5 w-1.5 rounded-full bg-accent" /> : null}
-              </Link>
-            );
-          })}
+        <nav className="mt-6 flex flex-col gap-4" aria-label="主导航">
+          {sideGroups.map((group) => (
+            <section key={group.label}>
+              <p className="px-3 pb-1.5 text-[10px] font-semibold tracking-[0.14em] text-faint">{group.label}</p>
+              <div className="flex flex-col gap-0.5">
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = active(pathname, item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      prefetch
+                      className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] transition ${
+                        isActive
+                          ? "bg-accent-soft/80 font-semibold text-ink"
+                          : "text-muted hover:bg-raised hover:text-ink"
+                      }`}
+                    >
+                      <Icon size={17} strokeWidth={1.8} className={isActive ? "text-accent" : ""} />
+                      {item.label}
+                      {isActive ? <span className="ml-auto h-1.5 w-1.5 rounded-full bg-accent" /> : null}
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
         </nav>
 
         <div className="mt-auto space-y-3 pt-6">
@@ -128,7 +186,7 @@ export function AppNavigation({
             <Settings size={15} className="text-faint" />
           </Link>
           <p className="px-1 text-[10.5px] leading-relaxed text-faint">
-            HomeHi · 数据只属于你家
+            HomeHi · 家庭共同空间
             <br />
             {userEmail}
           </p>
@@ -163,7 +221,7 @@ export function AppNavigation({
             onClick={() => setOpen(false)}
             aria-label="关闭"
           />
-          <div className="animate-sheet relative w-full max-w-[480px] px-3 pb-[calc(12px+env(safe-area-inset-bottom))] sm:px-4 sm:pb-0">
+          <div ref={dialogRef} tabIndex={-1} className="animate-sheet relative w-full max-w-[480px] px-3 pb-[calc(12px+env(safe-area-inset-bottom))] outline-none sm:px-4 sm:pb-0">
             <div className="sheet p-5 sm:mb-6 sm:rounded-[32px]">
               <div className="mb-4 flex items-center justify-between">
                 <div>
@@ -197,8 +255,9 @@ export function AppNavigation({
                 />
               </div>
 
-              <div className="mt-4 grid grid-cols-6 gap-1 border-t border-line pt-3">
+              <div className="mt-4 grid grid-cols-4 gap-1 border-t border-line pt-3">
                 {[
+                  { href: "/photos/upload", label: "上传照片", icon: Images },
                   { href: "/calendar", label: "日历", icon: CalendarDays },
                   { href: "/tasks", label: "待办", icon: ListTodo },
                   { href: "/topics", label: "议题", icon: MessagesSquare },

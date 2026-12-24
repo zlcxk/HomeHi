@@ -47,9 +47,9 @@ export function LoginForm() {
       </button>
 
       <p className="pt-2 text-center text-[11.5px] leading-relaxed text-faint">
-        忘记密码时，可由部署管理员在服务器上重置。
+        <a href="/forgot-password" className="font-medium text-accent hover:underline">忘记密码？通过注册邮箱找回</a>
         <br />
-        你的内容不会被发送到任何第三方。
+        你的家庭数据保存在自己的服务器上。
       </p>
     </form>
   );

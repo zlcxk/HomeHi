@@ -1,12 +1,14 @@
+import { requireContext } from "@/lib/auth";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
-export default function AppearanceSettingsPage() {
+export default async function AppearanceSettingsPage() {
+  const context = await requireContext();
   return (
     <div className="space-y-4">
-      <div>
-        <h2 className="mb-2.5 text-[13px] font-semibold">外观</h2>
-        <ThemeToggle />
-      </div>
+      <ThemeToggle
+        initialStyle={context.user.visualStyle as "editorial" | "memphis" | "pop-art" | "clay" | "swiss"}
+        initialMode={context.user.appearanceMode as "light" | "dark" | "system"}
+      />
     </div>
   );
 }

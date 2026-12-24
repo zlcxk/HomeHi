@@ -19,15 +19,19 @@ import {
   loginSchema,
   setupSchema,
   type ActionState,
+  passwordResetRequestSchema,
+  resetPasswordSchema,
 } from "@/lib/validation";
 import { createInitialHousehold, isSetupComplete } from "@/lib/setup";
-import { clientIp, loginThrottleBuckets, retryAfterMinutes } from "@/lib/login-throttle";
+import { clientIp, loginThrottleBuckets, passwordResetThrottleBuckets, retryAfterMinutes } from "@/lib/login-throttle";
 import {
   checkLoginThrottle,
   clearLoginFailures,
   recordLoginFailure,
 } from "@/lib/login-throttle-store";
 import { isValidTimezone } from "@/lib/timezones";
+import { sendPasswordResetEmail } from "@/lib/mailer";
+import { createPasswordResetToken, hashPasswordResetToken } from "@/lib/password-reset";
 
 export async function setupAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const parsed = setupSchema.safeParse({
@@ -150,4 +154,91 @@ export async function changePasswordAction(
   });
   revalidatePath("/settings/profile");
   return { success: "密码已更新，其他设备上的登录已失效" };
+}
+
+
+const PASSWORD_RESET_RESPONSE = "如果该邮箱已注册且邮件服务可用，我们会发送密码重置链接。请检查收件箱和垃圾邮件。";
+
+export async function requestPasswordResetAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const parsed = passwordResetRequestSchema.safeParse({
+    email: formString(formData, "email").toLowerCase(),
+  });
+  if (!parsed.success) return { error: firstError(parsed.error) };
+
+  const requestHeaders = await headers();
+  const buckets = passwordResetThrottleBuckets(parsed.data.email, clientIp(requestHeaders));
+  const throttle = await checkLoginThrottle(buckets);
+  if (throttle.blocked) return { success: PASSWORD_RESET_RESPONSE };
+  await recordLoginFailure(buckets);
+
+  const user = await prisma.user.findUnique({
+    where: { email: parsed.data.email },
+    select: { id: true, email: true },
+  });
+  if (user) {
+    const token = createPasswordResetToken();
+    const tokenHash = hashPasswordResetToken(token);
+    await prisma.$transaction(async (tx) => {
+      await tx.passwordResetToken.deleteMany({ where: { userId: user.id } });
+      await tx.passwordResetToken.create({
+        data: {
+          userId: user.id,
+          tokenHash,
+          expiresAt: new Date(Date.now() + 30 * 60_000),
+        },
+      });
+    });
+    const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/+$/, "");
+    const resetUrl = `${appUrl}/reset-password?token=${encodeURIComponent(token)}`;
+    try {
+      await sendPasswordResetEmail(user.email, resetUrl);
+    } catch (error) {
+      console.error("[password reset email]", error instanceof Error ? error.message : "unknown error");
+    }
+  }
+  return { success: PASSWORD_RESET_RESPONSE };
+}
+
+export async function resetPasswordAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const parsed = resetPasswordSchema.safeParse({
+    token: formString(formData, "token"),
+    newPassword: formString(formData, "newPassword"),
+    confirmPassword: formString(formData, "confirmPassword"),
+  });
+  if (!parsed.success) return { error: firstError(parsed.error) };
+
+  const tokenHash = hashPasswordResetToken(parsed.data.token);
+  const token = await prisma.passwordResetToken.findUnique({
+    where: { tokenHash },
+    select: { id: true, userId: true, expiresAt: true, usedAt: true },
+  });
+  const now = new Date();
+  if (!token || token.usedAt || token.expiresAt <= now) {
+    return { error: "重置链接无效或已过期，请重新申请。" };
+  }
+
+  const passwordHash = await hashPassword(parsed.data.newPassword);
+  const changed = await prisma.$transaction(async (tx) => {
+    const claimed = await tx.passwordResetToken.updateMany({
+      where: { id: token.id, userId: token.userId, usedAt: null, expiresAt: { gt: now } },
+      data: { usedAt: now },
+    });
+    if (claimed.count !== 1) return false;
+    await tx.user.update({
+      where: { id: token.userId },
+      data: { passwordHash, emailVerifiedAt: now, sessionVersion: { increment: 1 } },
+    });
+    await tx.passwordResetToken.deleteMany({
+      where: { userId: token.userId, id: { not: token.id } },
+    });
+    return true;
+  });
+  if (!changed) return { error: "重置链接无效或已使用，请重新申请。" };
+  redirect("/login?passwordReset=1");
 }

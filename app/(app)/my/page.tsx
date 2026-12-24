@@ -33,21 +33,18 @@ export default async function MyPage() {
       where: {
         householdId: context.household.id,
         status: "TODO",
-        AND: [{ OR: [{ visibility: "HOUSEHOLD" }, { createdBy: context.user.id }] }],
+
       },
     }),
     prisma.householdMember.count({ where: { householdId: context.household.id } }),
     // 与回收站使用同一可见性规则，徽标不会把别人的私密/草稿算进来。
     prisma.entry.count({ where: trashEntryWhere(viewer) }),
-    // 与回收站保持一致：OWNER 不自作主张展示其他成员的 PRIVATE 照片。
-    // PURGING 仍在回收站里，计数不能在中途突然减少。
+    // 回收站计数是家庭共享范围；PURGING 仍显示，避免清理中断时计数突然减少。
     prisma.media.count({
       where: {
         householdId: context.household.id,
         status: { in: ["DELETED", "PURGING"] },
-        ...(context.role === "OWNER"
-          ? { OR: [{ uploadedBy: context.user.id }, { visibility: "HOUSEHOLD" }] }
-          : { uploadedBy: context.user.id }),
+
       },
     }),
     prisma.familyProfile.findFirst({
@@ -62,19 +59,19 @@ export default async function MyPage() {
           id: context.user.avatarMediaId,
           householdId: context.household.id,
           status: "ACTIVE",
-          OR: [{ visibility: "HOUSEHOLD" }, { uploadedBy: context.user.id }],
+
         },
         select: { id: true },
       })
     : null;
 
   const links = [
-    { href: "/settings/profile", label: "账户与密码", icon: Settings, hint: "称呼、默认隐私、密码" },
-    { href: "/settings/household", label: "成员与邀请", icon: Users, hint: `${memberCount} 位成员` },
+    { href: "/settings/profile", label: "账户与密码", icon: Settings, hint: "称呼、登录与密码" },
+    { href: "/settings/household", label: "成员管理", icon: Users, hint: `${memberCount} 位成员` },
     { href: "/notifications", label: "提醒记录", icon: BellRing, hint: "已发送与失败的邮件" },
     { href: "/settings/email", label: "邮件设置", icon: Mail, hint: "SMTP 与测试" },
     { href: "/settings/data", label: "数据与导出", icon: Database, hint: "导出、示例数据" },
-    { href: "/settings/appearance", label: "外观", icon: Palette, hint: "配色与明暗" },
+    { href: "/settings/appearance", label: "外观", icon: Palette, hint: "风格与显示模式" },
     {
       href: "/trash",
       label: "回收站",
@@ -114,9 +111,9 @@ export default async function MyPage() {
 
       <div className="mb-7 grid grid-cols-3 gap-2">
         {[
-          { label: "记录", value: entryCount, href: "/timeline", icon: PenLine },
-          { label: "照片", value: photoCount, href: "/photos", icon: Images },
-          { label: "待办", value: openTaskCount, href: "/tasks", icon: ListTodo },
+          { label: "我记录的", value: entryCount, href: "/timeline", icon: PenLine },
+          { label: "我上传的", value: photoCount, href: "/photos", icon: Images },
+          { label: "家庭待办", value: openTaskCount, href: "/tasks", icon: ListTodo },
         ].map((stat) => {
           const Icon = stat.icon;
           return (

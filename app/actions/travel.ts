@@ -50,7 +50,7 @@ export async function saveTripAction(
     endDate: formString(formData, "endDate"),
     status: formString(formData, "status") || "PLANNING",
     coverMediaId: formString(formData, "coverMediaId"),
-    visibility: formString(formData, "visibility") || "HOUSEHOLD",
+    visibility: "HOUSEHOLD",
     templateId: formString(formData, "templateId"),
   });
   if (!parsed.success) return { error: firstError(parsed.error) };
@@ -69,7 +69,7 @@ export async function saveTripAction(
         id: data.coverMediaId,
         householdId: context.household.id,
         status: "ACTIVE",
-        OR: [{ visibility: "HOUSEHOLD" }, { uploadedBy: context.user.id }],
+        
       },
       select: { id: true },
     });
@@ -85,7 +85,7 @@ export async function saveTripAction(
     startDate,
     endDate,
     status: data.status,
-    visibility: data.visibility,
+    visibility: "HOUSEHOLD",
   };
 
   let tripId = id;
@@ -106,7 +106,6 @@ export async function saveTripAction(
       const existing = await prisma.trip.findFirst({
         where: {
           householdId: context.household.id,
-          createdBy: context.user.id,
           templateId: managedTemplate.id,
         },
         select: { id: true },
@@ -148,7 +147,6 @@ export async function saveTripAction(
         const existing = await prisma.trip.findFirst({
           where: {
             householdId: context.household.id,
-            createdBy: context.user.id,
             templateId: managedTemplate.id,
           },
           select: { id: true },
@@ -295,19 +293,14 @@ export async function addTripVisitAction(
         photos: {
           select: {
             mediaId: true,
-            media: { select: { status: true, visibility: true, uploadedBy: true } },
+            media: { select: { status: true } },
           },
         },
       },
     });
     if (!visit) return { error: "打卡记录不存在或没有编辑权限" };
     editablePhotoMediaIds = visit.photos
-      .filter(
-        (photo) =>
-          photo.media.status === "ACTIVE" &&
-          (photo.media.visibility === "HOUSEHOLD" ||
-            photo.media.uploadedBy === context.user.id),
-      )
+      .filter((photo) => photo.media.status === "ACTIVE")
       .map((photo) => photo.mediaId);
   }
 
@@ -329,7 +322,7 @@ export async function addTripVisitAction(
           id: { in: data.mediaIds },
           householdId: context.household.id,
           status: "ACTIVE",
-          OR: [{ visibility: "HOUSEHOLD" }, { uploadedBy: context.user.id }],
+          
         },
         select: { id: true },
       })

@@ -47,7 +47,7 @@ export async function saveAssetAction(
     insuranceProvider: formString(formData, "insuranceProvider"),
     notes: formString(formData, "notes"),
     photoMediaId: formString(formData, "photoMediaId"),
-    visibility: formString(formData, "visibility") || "HOUSEHOLD",
+    visibility: "HOUSEHOLD",
   });
   if (!parsed.success) return { error: firstError(parsed.error) };
   const data = parsed.data;
@@ -82,7 +82,7 @@ export async function saveAssetAction(
         id: data.photoMediaId,
         householdId: context.household.id,
         status: "ACTIVE",
-        OR: [{ visibility: "HOUSEHOLD" }, { uploadedBy: context.user.id }],
+        
       },
       select: { id: true },
     });
@@ -106,7 +106,7 @@ export async function saveAssetAction(
     insuranceProvider: data.insuranceProvider || null,
     notes: data.notes || null,
     photoMediaId,
-    visibility: data.visibility,
+    visibility: "HOUSEHOLD",
   };
 
   let assetId = id;
@@ -115,7 +115,7 @@ export async function saveAssetAction(
       where: {
         id,
         householdId: context.household.id,
-        OR: [{ visibility: "HOUSEHOLD" }, { createdBy: context.user.id }],
+        
       },
     });
     if (!existing) return { error: "物品不存在或没有编辑权限" };
@@ -143,7 +143,7 @@ export async function deleteAssetAction(formData: FormData): Promise<void> {
     where: {
       id,
       householdId: context.household.id,
-      OR: [{ visibility: "HOUSEHOLD" }, { createdBy: context.user.id }],
+      
     },
   });
   if (!asset) redirect("/assets");

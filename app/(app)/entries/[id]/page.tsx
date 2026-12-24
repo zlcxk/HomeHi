@@ -33,7 +33,7 @@ export default async function EntryDetailPage({ params }: { params: Promise<{ id
   const media = entry.media
     .map((link) => link.media)
     .filter((item) => item.status === "ACTIVE")
-    .filter((item) => item.visibility === "HOUSEHOLD" || item.uploadedBy === context.user.id);
+    .filter(() => true);
 
   // 连续的照片合并成画廊，视频单独占一整块；保持原有顺序。
   type EntryMediaItem = (typeof media)[number];
@@ -53,7 +53,7 @@ export default async function EntryDetailPage({ params }: { params: Promise<{ id
 
   const isDraft = entry.status === "DRAFT";
   const isArchived = entry.status === "ARCHIVED";
-  const canEdit = entry.createdBy === context.user.id || entry.visibility === "HOUSEHOLD";
+  const canEdit = true;
 
   return (
     <article>
@@ -141,7 +141,7 @@ export default async function EntryDetailPage({ params }: { params: Promise<{ id
               </span>
             </>
           ) : null}
-          {entry.visibility === "PRIVATE" ? (
+          {false ? (
             <>
               <span className="h-1 w-1 rounded-full bg-line-strong" />
               <span className="inline-flex items-center gap-1">

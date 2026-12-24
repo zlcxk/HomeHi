@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Lock, MapPin, Play } from "lucide-react";
+import { MapPin, Play } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import type { EntryCardData } from "@/lib/entries-view";
 import { formatDayLabel, formatTime } from "@/lib/dates";
@@ -29,7 +29,7 @@ export function EntryCard({
         : 4 / 3;
 
   return (
-    <article className="card card-organic group overflow-hidden transition hover:border-line-strong">
+    <article className="entry-card card card-organic group overflow-hidden transition hover:border-line-strong">
       <Link href={`/entries/${entry.id}`} className="block">
         {hasMedia ? (
           <div className={`grid gap-0.5 ${entry.media.length === 1 ? "" : "grid-cols-2"}`}>
@@ -86,7 +86,6 @@ export function EntryCard({
             <span className="h-px w-3 bg-line-strong" />
             <span>{timeLabel}</span>
             <span className="ml-auto inline-flex items-center gap-1 normal-case tracking-normal">
-              {entry.visibility === "PRIVATE" ? <Lock size={10.5} /> : null}
               {entry.isDemo ? (
                 <span className="rounded-full bg-raised px-1.5 py-0.5 text-[9.5px] text-muted">示例</span>
               ) : null}

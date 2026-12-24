@@ -51,7 +51,7 @@ export async function saveEntryAction(
     location: formString(formData, "location"),
     entryType: formString(formData, "entryType") || "GENERAL",
     occurredAt: formString(formData, "occurredAt"),
-    visibility: formString(formData, "visibility") || context.user.defaultVisibility,
+    visibility: "HOUSEHOLD",
     status: formString(formData, "status") || "PUBLISHED",
     mediaIds: Array.from(new Set(formArray(formData, "mediaIds"))).slice(0, 60),
     profileIds: Array.from(new Set(formArray(formData, "profileIds"))).slice(0, 30),
@@ -73,7 +73,7 @@ export async function saveEntryAction(
           id: { in: data.mediaIds },
           householdId: context.household.id,
           status: "ACTIVE",
-          OR: [{ visibility: "HOUSEHOLD" }, { uploadedBy: context.user.id }],
+
         },
         include: {
           _count: { select: { entryLinks: true, albumLinks: true } },
@@ -87,7 +87,7 @@ export async function saveEntryAction(
         where: {
           id: { in: data.profileIds },
           householdId: context.household.id,
-          OR: [{ visibility: "HOUSEHOLD" }, { linkedUserId: context.user.id }],
+
         },
         select: { id: true },
       })
@@ -117,7 +117,7 @@ export async function saveEntryAction(
           id: { in: data.mediaIds },
           householdId: context.household.id,
           status: "ACTIVE",
-          OR: [{ visibility: "HOUSEHOLD" }, { uploadedBy: context.user.id }],
+
         },
       });
       if (activeCount !== data.mediaIds.length) {
@@ -133,7 +133,7 @@ export async function saveEntryAction(
       location: data.location.trim() || null,
       occurredAt,
       coverMediaId: data.mediaIds[0] || null,
-      visibility: data.visibility,
+      visibility: "HOUSEHOLD",
       status: data.status,
       deletedAt: null,
       deletedFromStatus: null,
@@ -194,22 +194,6 @@ export async function saveEntryAction(
   });
 
   if (mediaUnavailable) return { error: "有照片已失效，请重新选择" };
-
-  // Align privacy of freshly attached media with the entry, unless it is shared elsewhere.
-  if (entryId && data.mediaIds.length > 0) {
-    for (const item of media) {
-      if (item.uploadedBy !== context.user.id) continue;
-      const onlyHere =
-        item._count.albumLinks === 0 &&
-        (item._count.entryLinks === 0 || (id && item._count.entryLinks === 1));
-      if (onlyHere && item.visibility !== data.visibility) {
-        await prisma.media.update({
-          where: { id: item.id },
-          data: { visibility: data.visibility },
-        });
-      }
-    }
-  }
 
   revalidateEntrySurfaces(entryId);
   redirect(`/entries/${entryId}`);
@@ -288,11 +272,7 @@ export async function purgeEntryAction(formData: FormData): Promise<void> {
   if (!context) redirect("/login");
   const id = formString(formData, "id");
   const entry = await prisma.entry.findUnique({ where: { id } });
-  if (
-    !entry ||
-    entry.householdId !== context.household.id ||
-    entry.createdBy !== context.user.id
-  ) {
+  if (!entry || entry.householdId !== context.household.id) {
     redirect("/trash");
   }
 

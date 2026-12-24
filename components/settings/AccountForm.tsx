@@ -3,7 +3,6 @@
 import { useActionState, useState } from "react";
 import { updateAccountAction } from "@/app/actions/settings";
 import { MediaUploader } from "@/components/MediaUploader";
-import { VisibilityControl } from "@/components/pickers/VisibilityControl";
 import { FormMessage } from "@/components/FormMessage";
 import { SubmitButton } from "@/components/SubmitButton";
 import type { ActionState } from "@/lib/validation";
@@ -74,7 +73,8 @@ export function AccountForm({
           <p className="rounded-xl border border-line bg-raised px-3.5 py-2.5 text-[13px] text-muted">{email}</p>
           <p className="field-hint">邮箱用于登录和接收提醒。修改邮箱请联系家庭管理员。</p>
         </div>
-        <VisibilityControl initial={defaultVisibility} label="新记录默认可见性" />
+        <input type="hidden" name="defaultVisibility" value="HOUSEHOLD" />
+        <p className="text-[11.5px] text-muted">家庭空间内的内容默认由所有成员共同查看和维护。</p>
         <FormMessage error={state.error} success={state.success} />
       </div>
       <div className="mt-4 flex justify-end">

@@ -62,7 +62,6 @@ export default async function AssetsPage({
         householdId: context.household.id,
         status: "TODO",
         relatedAssetIds: { not: null },
-        OR: [{ visibility: "HOUSEHOLD" }, { createdBy: context.user.id }],
       },
       select: { relatedAssetIds: true },
       take: 500,
@@ -72,7 +71,6 @@ export default async function AssetsPage({
         householdId: context.household.id,
         status: "ACTIVE",
         relatedAssetIds: { not: null },
-        OR: [{ visibility: "HOUSEHOLD" }, { createdBy: context.user.id }],
       },
       select: { relatedAssetIds: true },
       take: 500,
@@ -164,7 +162,7 @@ export default async function AssetsPage({
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1.5">
                     <span className="truncate text-[14px] font-semibold">{asset.name}</span>
-                    {asset.visibility === "PRIVATE" ? (
+                    {false ? (
                       <span className="shrink-0 rounded-full bg-raised px-1.5 py-0.5 text-[9px] text-faint">
                         私密
                       </span>

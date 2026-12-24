@@ -63,7 +63,6 @@ export default async function CalendarPage({
         householdId: context.household.id,
         status: { in: ["TODO", "DONE"] },
         dueAt: { gte: selectedDay.toUTC().toJSDate(), lte: selectedDay.endOf("day").toUTC().toJSDate() },
-        AND: [{ OR: [{ visibility: "HOUSEHOLD" }, { createdBy: context.user.id }] }],
       },
       orderBy: { dueAt: "asc" },
     }),
@@ -71,7 +70,6 @@ export default async function CalendarPage({
       where: {
         householdId: context.household.id,
         birthday: { not: null },
-        OR: [{ visibility: "HOUSEHOLD" }, { linkedUserId: context.user.id }],
       },
       select: {
         id: true,
@@ -87,7 +85,6 @@ export default async function CalendarPage({
     prisma.asset.findMany({
       where: {
         householdId: context.household.id,
-        OR: [{ visibility: "HOUSEHOLD" }, { createdBy: context.user.id }],
       },
       select: { id: true, name: true },
     }),
@@ -214,7 +211,7 @@ export default async function CalendarPage({
                 <Link
                   key={key}
                   href={`/calendar?month=${(inMonth ? monthBase : day).toFormat("yyyy-MM")}&date=${key}`}
-                  className={`relative flex min-h-[64px] flex-col rounded-2xl px-1 pb-1 pt-1.5 transition sm:min-h-[90px] sm:px-1.5 ${
+                  className={`calendar-day-cell relative flex min-h-[64px] flex-col rounded-2xl px-1 pb-1 pt-1.5 transition sm:min-h-[90px] sm:px-1.5 ${
                     isSelected
                       ? "bg-ink text-paper shadow-[0_10px_24px_-14px_rgba(0,0,0,0.55)]"
                       : isToday
