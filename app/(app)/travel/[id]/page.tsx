@@ -155,7 +155,7 @@ export default async function TripDetailPage({ params }: { params: Promise<{ id:
             <span className="chip">{tripKindLabel(trip.kind)}</span>
             <span className="chip">{tripStatusLabel(trip.status)}</span>
             {categorized ? <span className="chip">{categoryOrder.length} 个分类</span> : null}
-            {trip.visibility === "PRIVATE" ? <span className="chip">仅自己可见</span> : null}
+            {false ? <span className="chip">仅自己可见</span> : null}
           </div>
           <h1 className="font-display mt-2.5 text-[30px] leading-tight">{trip.title}</h1>
           {trip.subtitle ? <p className="mt-1 text-[12.5px] text-muted">{trip.subtitle}</p> : null}

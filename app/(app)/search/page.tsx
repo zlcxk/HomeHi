@@ -201,7 +201,6 @@ export default async function SearchPage({
               id: { in: avatarIds },
               householdId: context.household.id,
               status: "ACTIVE",
-              OR: [{ visibility: "HOUSEHOLD" }, { uploadedBy: context.user.id }],
             },
             select: { id: true },
           })
