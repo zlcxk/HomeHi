@@ -144,7 +144,7 @@ export async function saveEventAction(
     const existing = await prisma.calendarEvent.findUnique({ where: { id } });
     if (
       !existing ||
-      existing.householdId !== context.household.id ||
+      existing.householdId !== context.household.id
     ) {
       return { error: "日程不存在或没有编辑权限" };
     }
@@ -229,7 +229,7 @@ export async function cancelEventAction(formData: FormData): Promise<void> {
   const event = await prisma.calendarEvent.findUnique({ where: { id } });
   if (
     !event ||
-    event.householdId !== context.household.id ||
+    event.householdId !== context.household.id
   ) {
     redirect("/calendar");
   }
@@ -253,7 +253,7 @@ export async function deleteEventAction(formData: FormData): Promise<void> {
   const event = await prisma.calendarEvent.findUnique({ where: { id } });
   if (
     !event ||
-    event.householdId !== context.household.id ||
+    event.householdId !== context.household.id
   ) {
     redirect("/calendar");
   }

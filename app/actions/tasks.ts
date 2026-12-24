@@ -96,7 +96,7 @@ export async function saveTaskAction(
     const existing = await prisma.task.findUnique({ where: { id } });
     if (
       !existing ||
-      existing.householdId !== context.household.id ||
+      existing.householdId !== context.household.id
     ) {
       return { error: "待办不存在或没有编辑权限" };
     }
@@ -170,7 +170,7 @@ export async function toggleTaskAction(formData: FormData): Promise<void> {
   const task = await prisma.task.findUnique({ where: { id } });
   if (
     !task ||
-    task.householdId !== context.household.id ||
+    task.householdId !== context.household.id
   ) {
     redirect("/tasks");
   }

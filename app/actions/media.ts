@@ -103,7 +103,7 @@ export async function deleteMediaAction(formData: FormData): Promise<void> {
   const media = await prisma.media.findUnique({ where: { id } });
   if (
     !media ||
-    media.householdId !== context.household.id ||
+    media.householdId !== context.household.id
   ) {
     redirect("/photos");
   }
@@ -120,7 +120,7 @@ export async function restoreMediaAction(formData: FormData): Promise<void> {
   const media = await prisma.media.findUnique({ where: { id } });
   if (
     !media ||
-    media.householdId !== context.household.id ||
+    media.householdId !== context.household.id
   ) {
     redirect("/trash");
   }
@@ -140,7 +140,7 @@ export async function purgeMediaAction(formData: FormData): Promise<void> {
   const media = await prisma.media.findUnique({ where: { id } });
   if (
     !media ||
-    media.householdId !== context.household.id ||
+    media.householdId !== context.household.id
   ) {
     redirect("/trash");
   }
