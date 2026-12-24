@@ -249,16 +249,18 @@ export default async function TasksPage() {
         />
       ) : (
         <>
-          <TaskSection
-            title="已过期"
-            hint="还没完成"
-            tasks={overdue}
-            timezone={timezone}
-            names={names}
-          />
-          <TaskSection title="今天" tasks={today} timezone={timezone} names={names} />
-          <TaskSection title="接下来" tasks={upcoming} timezone={timezone} names={names} />
-          <TaskSection title="想到再说" hint="没有截止时间" tasks={someday} timezone={timezone} names={names} />
+          <div className="task-sections">
+            <TaskSection
+              title="已过期"
+              hint="还没完成"
+              tasks={overdue}
+              timezone={timezone}
+              names={names}
+            />
+            <TaskSection title="今天" tasks={today} timezone={timezone} names={names} />
+            <TaskSection title="接下来" tasks={upcoming} timezone={timezone} names={names} />
+            <TaskSection title="想到再说" hint="没有截止时间" tasks={someday} timezone={timezone} names={names} />
+          </div>
         </>
       )}
 
