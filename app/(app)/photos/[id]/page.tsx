@@ -52,12 +52,10 @@ export default async function PhotoDetailPage({ params }: { params: Promise<{ id
   const relatedEntries = media.entryLinks
     .map((link) => link.entry)
     .filter(
-      (entry) =>
-        entry.status === "PUBLISHED" &&
-        (entry.visibility === "HOUSEHOLD" || entry.createdBy === context.user.id),
+      (entry) => entry.status === "PUBLISHED",
     );
 
-  const canEdit = media.uploadedBy === context.user.id || context.role === "OWNER";
+  const canEdit = true;
   const takenAt = media.takenAt ?? media.createdAt;
   const playbackReady = Boolean(media.playbackKey) && media.playbackStatus === "READY";
   const originalVideoSrc = `/api/media/${media.id}/file?v=${media.fileSize}`;
@@ -192,7 +190,7 @@ export default async function PhotoDetailPage({ params }: { params: Promise<{ id
             {media.displaySize ? <span>详情版 {formatBytes(media.displaySize)}</span> : null}
           </>
         )}
-        {media.visibility === "PRIVATE" ? (
+        {false ? (
           <span className="inline-flex items-center gap-1">
             <Lock size={10} /> 仅自己
           </span>

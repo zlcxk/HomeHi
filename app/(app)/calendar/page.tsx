@@ -63,7 +63,6 @@ export default async function CalendarPage({
         householdId: context.household.id,
         status: { in: ["TODO", "DONE"] },
         dueAt: { gte: selectedDay.toUTC().toJSDate(), lte: selectedDay.endOf("day").toUTC().toJSDate() },
-        AND: [{ OR: [{ visibility: "HOUSEHOLD" }, { createdBy: context.user.id }] }],
       },
       orderBy: { dueAt: "asc" },
     }),
@@ -71,7 +70,6 @@ export default async function CalendarPage({
       where: {
         householdId: context.household.id,
         birthday: { not: null },
-        OR: [{ visibility: "HOUSEHOLD" }, { linkedUserId: context.user.id }],
       },
       select: {
         id: true,
@@ -87,7 +85,6 @@ export default async function CalendarPage({
     prisma.asset.findMany({
       where: {
         householdId: context.household.id,
-        OR: [{ visibility: "HOUSEHOLD" }, { createdBy: context.user.id }],
       },
       select: { id: true, name: true },
     }),
