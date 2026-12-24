@@ -19,9 +19,11 @@ import {
   loginSchema,
   setupSchema,
   type ActionState,
+  passwordResetRequestSchema,
+  resetPasswordSchema,
 } from "@/lib/validation";
 import { createInitialHousehold, isSetupComplete } from "@/lib/setup";
-import { clientIp, loginThrottleBuckets, retryAfterMinutes } from "@/lib/login-throttle";
+import { clientIp, loginThrottleBuckets, passwordResetThrottleBuckets, retryAfterMinutes } from "@/lib/login-throttle";
 import {
   checkLoginThrottle,
   clearLoginFailures,
@@ -30,8 +32,6 @@ import {
 import { isValidTimezone } from "@/lib/timezones";
 import { sendPasswordResetEmail } from "@/lib/mailer";
 import { createPasswordResetToken, hashPasswordResetToken } from "@/lib/password-reset";
-import { passwordResetThrottleBuckets } from "@/lib/login-throttle";
-import { passwordResetRequestSchema, resetPasswordSchema } from "@/lib/validation";
 
 export async function setupAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const parsed = setupSchema.safeParse({
@@ -191,7 +191,7 @@ export async function requestPasswordResetAction(
         },
       });
     });
-    const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\\/+$/, "");
+    const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/+$/, "");
     const resetUrl = `${appUrl}/reset-password?token=${encodeURIComponent(token)}`;
     try {
       await sendPasswordResetEmail(user.email, resetUrl);

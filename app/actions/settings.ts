@@ -34,7 +34,7 @@ export async function updateAccountAction(
   const parsed = profileSettingsSchema.safeParse({
     displayName: formString(formData, "displayName"),
     timezone: context.user.timezone,
-    defaultVisibility: formString(formData, "defaultVisibility") || "HOUSEHOLD",
+    defaultVisibility: "HOUSEHOLD",
     avatarMediaId: formString(formData, "avatarMediaId"),
   });
   if (!parsed.success) return { error: firstError(parsed.error) };
@@ -46,7 +46,7 @@ export async function updateAccountAction(
         id: parsed.data.avatarMediaId,
         householdId: context.household.id,
         status: "ACTIVE",
-        OR: [{ visibility: "HOUSEHOLD" }, { uploadedBy: context.user.id }],
+
       },
       select: { id: true },
     });
@@ -59,7 +59,7 @@ export async function updateAccountAction(
       where: { id: context.user.id },
       data: {
         displayName: parsed.data.displayName,
-        defaultVisibility: parsed.data.defaultVisibility,
+        defaultVisibility: "HOUSEHOLD",
         avatarMediaId,
       },
     });

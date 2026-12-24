@@ -127,7 +127,6 @@ export async function saveProfileAction(
       where: {
         id,
         householdId: context.household.id,
-        householdId: context.household.id,
       },
     });
     if (!existing) return { error: "档案不存在或没有权限" };
