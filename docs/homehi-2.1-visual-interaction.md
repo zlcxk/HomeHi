@@ -39,3 +39,16 @@
 - Main page rhythm and module density have additional per-style adjustments.
 - Default remains the unchanged baseline. Existing persisted value `editorial` is retained for backward compatibility.
 - Task completion no longer replays an entrance animation for every already-completed task on each page load; completion interaction remains tactile through the control's pressed state.
+
+
+## Third pass — usability and design-system quality
+
+The review covered 41 authenticated routes. The five high-visibility pages keep their independent compositions; shared presentation tokens and components now carry the selected style consistently into detail views, settings, forms, sheets, statistics, and empty states.
+
+- Extended each non-default material language to secondary surfaces: Memphis offset-print cards, Pop Art framed panels, Clay tactile surfaces, and Swiss flat ruled surfaces.
+- Added theme-specific form-label hierarchy, focus treatment, and invalid-field feedback.
+- Added keyboard-visible focus states for navigation, buttons, chips, fields, media tiles, cards, and task controls; added forced-colors fallback.
+- Enlarged compact button, icon-button, and chip targets only for coarse pointers; desktop density is unchanged.
+- Restricted hover lift to devices with precise pointers so touch devices do not inherit sticky hover effects.
+- Replaced fixed white text on Pop Art accent surfaces with the theme's `--accent-ink` token to keep light and dark modes consistent.
+- All additions remain scoped to `memphis`, `pop-art`, `clay`, and `swiss`. The `editorial` / “默认” baseline, routing, data, permissions, and business actions are unchanged.

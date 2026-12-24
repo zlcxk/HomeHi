@@ -2462,3 +2462,214 @@ html[data-style="swiss"] .page-tasks .task-row:active,
 html[data-style="swiss"] .page-profiles .profile-card:active {
   color: var(--accent);
 }
+
+
+/* ==========================================================================
+   HomeHi 2.1.1 — usability and design-system quality pass
+   The default/editorial baseline remains intentionally untouched.
+   ========================================================================== */
+
+/* Secondary surfaces must carry the same material language as primary cards. */
+html[data-style="memphis"] .sheet,
+html[data-style="memphis"] .stat-tile {
+  border: 2px solid var(--ink);
+  border-radius: .85rem;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+html[data-style="memphis"] .empty-illustration {
+  border: 1.5px dashed var(--ink);
+  border-radius: .85rem;
+}
+
+html[data-style="pop-art"] .sheet,
+html[data-style="pop-art"] .stat-tile {
+  border: 3px solid var(--ink);
+  border-radius: .35rem;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+html[data-style="pop-art"] .empty-illustration {
+  border: 2px solid var(--ink);
+  border-radius: .35rem;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+html[data-style="clay"] .sheet,
+html[data-style="clay"] .stat-tile {
+  border: 1px solid color-mix(in srgb, var(--surface) 55%, var(--line));
+  border-radius: 1.45rem;
+  box-shadow: var(--shadow-card);
+}
+html[data-style="clay"] .empty-illustration {
+  border: 1px solid color-mix(in srgb, var(--surface) 55%, var(--line));
+  border-radius: 1.4rem;
+  box-shadow: inset 3px 3px 8px color-mix(in srgb, var(--ink) 7%, transparent),
+    inset -3px -3px 8px color-mix(in srgb, var(--surface) 92%, transparent);
+}
+
+html[data-style="swiss"] .sheet,
+html[data-style="swiss"] .stat-tile {
+  border: 1px solid var(--line-strong);
+  border-radius: .35rem;
+  box-shadow: none;
+}
+html[data-style="swiss"] .empty-illustration {
+  border: 1px dashed var(--line-strong);
+  border-radius: .35rem;
+  box-shadow: none;
+}
+
+/* Form hierarchy follows each theme instead of falling back to neutral labels. */
+html[data-style="memphis"] .label,
+html[data-style="pop-art"] .label {
+  color: var(--ink);
+  font-weight: 850;
+  letter-spacing: .045em;
+}
+html[data-style="clay"] .label {
+  padding-inline: .25rem;
+  font-weight: 700;
+}
+html[data-style="swiss"] .label {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+html[data-style="memphis"] .field:focus,
+html[data-style="pop-art"] .field:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+html[data-style="clay"] .field:focus {
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+  box-shadow: inset 2px 2px 5px color-mix(in srgb, var(--ink) 8%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+html[data-style="swiss"] .field:focus {
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 var(--accent);
+}
+html[data-style="memphis"] .field[aria-invalid="true"],
+html[data-style="pop-art"] .field[aria-invalid="true"],
+html[data-style="clay"] .field[aria-invalid="true"],
+html[data-style="swiss"] .field[aria-invalid="true"] {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 14%, transparent);
+}
+
+/* Keep high-contrast text paired with the selected accent surface in both modes. */
+html[data-style="pop-art"] .app-sidebar-create,
+html[data-style="pop-art"] .app-mobile-nav .tabbar-item[data-active="true"],
+html[data-style="pop-art"] .app-mobile-nav .tabbar-create,
+html[data-style="pop-art"] .page-calendar .calendar-day-cell[aria-current="date"],
+html[data-style="pop-art"] .page-tasks .task-section h2 {
+  color: var(--accent-ink) !important;
+}
+
+/* Theme-specific keyboard focus is visible on links, controls and card-like actions. */
+html[data-style="memphis"] :is(
+  .btn, .icon-btn, .chip, .field, .select-inline, .app-nav-link, .tabbar-item,
+  .tabbar-create, .media-tile, .album-cover, .profile-card, .topic-card, .task-complete-button
+):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--lime) 72%, transparent);
+}
+html[data-style="pop-art"] :is(
+  .btn, .icon-btn, .chip, .field, .select-inline, .app-nav-link, .tabbar-item,
+  .tabbar-create, .media-tile, .album-cover, .profile-card, .topic-card, .task-complete-button
+):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--lime) 72%, transparent);
+}
+html[data-style="clay"] :is(
+  .btn, .icon-btn, .chip, .field, .select-inline, .app-nav-link, .tabbar-item,
+  .tabbar-create, .media-tile, .album-cover, .profile-card, .topic-card, .task-complete-button
+):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+html[data-style="swiss"] :is(
+  .btn, .icon-btn, .chip, .field, .select-inline, .app-nav-link, .tabbar-item,
+  .tabbar-create, .media-tile, .album-cover, .profile-card, .topic-card, .task-complete-button
+):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+/* Touch targets are enlarged only where a pointer is coarse; desktop density stays intact. */
+@media (pointer: coarse) {
+  html[data-style="memphis"] .btn-sm,
+  html[data-style="pop-art"] .btn-sm,
+  html[data-style="clay"] .btn-sm,
+  html[data-style="swiss"] .btn-sm {
+    min-height: 40px;
+  }
+  html[data-style="memphis"] .icon-btn,
+  html[data-style="pop-art"] .icon-btn,
+  html[data-style="clay"] .icon-btn,
+  html[data-style="swiss"] .icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  html[data-style="memphis"] .chip,
+  html[data-style="pop-art"] .chip,
+  html[data-style="clay"] .chip,
+  html[data-style="swiss"] .chip {
+    min-height: 38px;
+  }
+}
+html[data-style="memphis"] .app-mobile-nav .tabbar-item,
+html[data-style="pop-art"] .app-mobile-nav .tabbar-item,
+html[data-style="clay"] .app-mobile-nav .tabbar-item,
+html[data-style="swiss"] .app-mobile-nav .tabbar-item {
+  min-height: 44px;
+}
+
+/* Hover lift is reserved for precise pointers; press feedback remains immediate on touch. */
+@media (hover: hover) and (pointer: fine) {
+  html[data-style="memphis"] .btn-primary:not(:disabled):hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  html[data-style="pop-art"] .btn-primary:not(:disabled):hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0 var(--ink);
+  }
+  html[data-style="clay"] :is(.btn, .icon-btn):not(:disabled):hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+  }
+  html[data-style="swiss"] .btn:not(.btn-primary):not(:disabled):hover {
+    border-color: var(--ink);
+    background: var(--raised);
+  }
+}
+
+/* High-contrast mode keeps focus and invalid states legible over decorative materials. */
+@media (forced-colors: active) {
+  html[data-style="memphis"] :is(
+    .btn, .icon-btn, .chip, .field, .select-inline, .app-nav-link, .tabbar-item,
+    .tabbar-create, .media-tile, .album-cover, .profile-card, .topic-card, .task-complete-button
+  ):focus-visible,
+  html[data-style="pop-art"] :is(
+    .btn, .icon-btn, .chip, .field, .select-inline, .app-nav-link, .tabbar-item,
+    .tabbar-create, .media-tile, .album-cover, .profile-card, .topic-card, .task-complete-button
+  ):focus-visible,
+  html[data-style="clay"] :is(
+    .btn, .icon-btn, .chip, .field, .select-inline, .app-nav-link, .tabbar-item,
+    .tabbar-create, .media-tile, .album-cover, .profile-card, .topic-card, .task-complete-button
+  ):focus-visible,
+  html[data-style="swiss"] :is(
+    .btn, .icon-btn, .chip, .field, .select-inline, .app-nav-link, .tabbar-item,
+    .tabbar-create, .media-tile, .album-cover, .profile-card, .topic-card, .task-complete-button
+  ):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+    box-shadow: none;
+  }
+}
