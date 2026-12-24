@@ -211,7 +211,7 @@ export default async function CalendarPage({
                 <Link
                   key={key}
                   href={`/calendar?month=${(inMonth ? monthBase : day).toFormat("yyyy-MM")}&date=${key}`}
-                  className={`relative flex min-h-[64px] flex-col rounded-2xl px-1 pb-1 pt-1.5 transition sm:min-h-[90px] sm:px-1.5 ${
+                  className={`calendar-day-cell relative flex min-h-[64px] flex-col rounded-2xl px-1 pb-1 pt-1.5 transition sm:min-h-[90px] sm:px-1.5 ${
                     isSelected
                       ? "bg-ink text-paper shadow-[0_10px_24px_-14px_rgba(0,0,0,0.55)]"
                       : isToday

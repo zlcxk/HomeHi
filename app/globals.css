@@ -1207,3 +1207,66 @@ html[data-style="clay"] .style-option-active{box-shadow:var(--shadow-card)}
 .style-preview--clay{background:#f0edff;border:0;border-radius:17px;box-shadow:inset 4px 4px 10px #d8d1ed,inset -4px -4px 10px #fff}.style-preview--clay .style-preview-card{border:0;border-radius:11px;box-shadow:4px 4px 10px #d8d1ed,-4px -4px 10px #fff}.style-preview--clay .style-preview-heading{background:#8070d6}
 .style-preview--swiss{background:#f5f5f1;border:1px solid #cfd4ce;border-radius:4px}.style-preview--swiss .style-preview-card{border-radius:2px;border-color:#b5bdb5;box-shadow:none}.style-preview--swiss .style-preview-heading{width:62%;height:5px;border-radius:0}
 .style-preview--editorial{background:#f7f1e7;border-radius:13px 13px 13px 4px}.style-preview--editorial .style-preview-heading{background:#e75d31;border-radius:3px}
+
+
+/* Page-specific surfaces inherit the selected visual language. */
+.entry-card { overflow: hidden; }
+.media-tile, .album-cover { transition: border-radius .18s, box-shadow .18s, border-color .18s; }
+.topic-card { min-height: 210px; }
+.task-row { transition: background-color .16s; }
+.calendar-day-cell { isolation: isolate; }
+
+html[data-style="memphis"] .entry-card,
+html[data-style="memphis"] .topic-card {
+  border: 2px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+html[data-style="memphis"] .media-tile,
+html[data-style="memphis"] .album-cover,
+html[data-style="memphis"] .calendar-day-cell {
+  border: 1.5px solid var(--ink);
+  border-radius: .55rem;
+}
+html[data-style="memphis"] .task-row:hover { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+
+html[data-style="pop-art"] .entry-card,
+html[data-style="pop-art"] .topic-card {
+  border: 2px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+html[data-style="pop-art"] .media-tile,
+html[data-style="pop-art"] .album-cover {
+  border: 2px solid var(--ink);
+  border-radius: .35rem;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+html[data-style="pop-art"] .calendar-day-cell { border-radius: .3rem; }
+html[data-style="pop-art"] .task-row:hover { background: color-mix(in srgb, var(--gold) 16%, transparent); }
+
+html[data-style="clay"] .entry-card,
+html[data-style="clay"] .topic-card,
+html[data-style="clay"] .media-tile,
+html[data-style="clay"] .album-cover {
+  border: 0;
+  box-shadow: 7px 8px 18px color-mix(in srgb, var(--ink) 12%, transparent),
+    -5px -5px 14px color-mix(in srgb, var(--surface) 88%, transparent);
+}
+html[data-style="clay"] .media-tile,
+html[data-style="clay"] .album-cover { border-radius: 1.15rem; }
+html[data-style="clay"] .calendar-day-cell { border-radius: 1.1rem; }
+html[data-style="clay"] .task-row:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+
+html[data-style="swiss"] .entry-card,
+html[data-style="swiss"] .topic-card {
+  border-radius: .55rem;
+  box-shadow: none;
+}
+html[data-style="swiss"] .media-tile,
+html[data-style="swiss"] .album-cover,
+html[data-style="swiss"] .calendar-day-cell { border-radius: .25rem; }
+html[data-style="swiss"] .task-row { border-left: 2px solid transparent; }
+html[data-style="swiss"] .task-row:hover { border-left-color: var(--accent); background: var(--raised); }
+
+html[data-style="editorial"] .media-tile,
+html[data-style="editorial"] .album-cover { border-radius: 1rem; }
+html[data-style="editorial"] .entry-card { border-radius: 1.8rem 1.8rem 1.8rem .9rem; }

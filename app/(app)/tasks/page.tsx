@@ -38,7 +38,7 @@ function TaskRow({
   done?: boolean;
 }) {
   return (
-    <div className="group flex items-start gap-3 px-4 py-3.5">
+    <div className="task-row group flex items-start gap-3 px-4 py-3.5">
       <form action={toggleTaskAction} className="pt-0.5">
         <input type="hidden" name="id" value={task.id} />
         <SubmitButton
@@ -99,7 +99,7 @@ function TaskRow({
       </div>
 
       {!done ? (
-        <div className="flex shrink-0 items-center gap-0.5 opacity-100 sm:opacity-0 sm:transition sm:group-hover:opacity-100">
+        <div className="flex shrink-0 items-center gap-0.5 opacity-100">
           <Link href={`/tasks/${task.id}/edit`} className="icon-btn icon-btn-plain" aria-label="编辑待办">
             <Pencil size={13.5} />
           </Link>

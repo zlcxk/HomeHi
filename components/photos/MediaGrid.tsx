@@ -55,7 +55,7 @@ export function MediaGrid({
               <Link
                 key={item.id}
                 href={`/photos/${item.id}`}
-                className="group relative aspect-square overflow-hidden rounded-xl bg-raised"
+                className="media-tile group relative aspect-square overflow-hidden rounded-xl bg-raised"
               >
                 <MediaThumb
                   item={item}

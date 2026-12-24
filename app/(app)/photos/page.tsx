@@ -69,7 +69,7 @@ export default async function PhotosPage({
                   href={`/photos/albums/${album.id}`}
                   className="group w-[132px] shrink-0"
                 >
-                  <div className="aspect-[4/5] overflow-hidden rounded-2xl border border-line bg-raised">
+                  <div className="album-cover aspect-[4/5] overflow-hidden rounded-2xl border border-line bg-raised">
                     {cover && (cover.thumbnailKey || cover.mediaType === "IMAGE") ? (
                       <img
                         src={`/api/media/${cover.id}/thumb?v=${encodeURIComponent(cover.thumbnailKey || "0")}`}
