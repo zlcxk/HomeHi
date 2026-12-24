@@ -74,7 +74,7 @@ export default async function MyPage() {
     { href: "/notifications", label: "提醒记录", icon: BellRing, hint: "已发送与失败的邮件" },
     { href: "/settings/email", label: "邮件设置", icon: Mail, hint: "SMTP 与测试" },
     { href: "/settings/data", label: "数据与导出", icon: Database, hint: "导出、示例数据" },
-    { href: "/settings/appearance", label: "外观", icon: Palette, hint: "配色与明暗" },
+    { href: "/settings/appearance", label: "外观", icon: Palette, hint: "风格与显示模式" },
     {
       href: "/trash",
       label: "回收站",
