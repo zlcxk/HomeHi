@@ -39,8 +39,7 @@ export default async function MyPage() {
     prisma.householdMember.count({ where: { householdId: context.household.id } }),
     // 与回收站使用同一可见性规则，徽标不会把别人的私密/草稿算进来。
     prisma.entry.count({ where: trashEntryWhere(viewer) }),
-    // 与回收站保持一致：OWNER 不自作主张展示其他成员的 PRIVATE 照片。
-    // PURGING 仍在回收站里，计数不能在中途突然减少。
+    // 回收站计数是家庭共享范围；PURGING 仍显示，避免清理中断时计数突然减少。
     prisma.media.count({
       where: {
         householdId: context.household.id,
@@ -112,9 +111,9 @@ export default async function MyPage() {
 
       <div className="mb-7 grid grid-cols-3 gap-2">
         {[
-          { label: "记录", value: entryCount, href: "/timeline", icon: PenLine },
-          { label: "照片", value: photoCount, href: "/photos", icon: Images },
-          { label: "待办", value: openTaskCount, href: "/tasks", icon: ListTodo },
+          { label: "我记录的", value: entryCount, href: "/timeline", icon: PenLine },
+          { label: "我上传的", value: photoCount, href: "/photos", icon: Images },
+          { label: "家庭待办", value: openTaskCount, href: "/tasks", icon: ListTodo },
         ].map((stat) => {
           const Icon = stat.icon;
           return (
