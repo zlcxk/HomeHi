@@ -32,17 +32,35 @@ const mobileItems = [
   { href: "/my", label: "我的", icon: UserRound, match: ["/my", "/settings"] },
 ];
 
-const sideItems = [
-  { href: "/today", label: "今日", icon: Sunrise },
-  { href: "/timeline", label: "时光", icon: BookOpen },
-  { href: "/photos", label: "照片", icon: Images },
-  { href: "/calendar", label: "日历", icon: CalendarDays },
-  { href: "/travel", label: "旅行", icon: Compass },
-  { href: "/tasks", label: "待办", icon: ListTodo },
-  { href: "/topics", label: "家庭议题", icon: MessagesSquare },
-  { href: "/profiles", label: "成员与好友", icon: Users },
-  { href: "/assets", label: "物品与资产", icon: Boxes },
-  { href: "/search", label: "搜索", icon: Search },
+const sideGroups = [
+  {
+    label: "日常",
+    items: [
+      { href: "/today", label: "今日", icon: Sunrise },
+      { href: "/calendar", label: "日历", icon: CalendarDays },
+      { href: "/tasks", label: "待办", icon: ListTodo },
+    ],
+  },
+  {
+    label: "记忆",
+    items: [
+      { href: "/timeline", label: "时光", icon: BookOpen },
+      { href: "/photos", label: "照片", icon: Images },
+      { href: "/travel", label: "旅行", icon: Compass },
+    ],
+  },
+  {
+    label: "家庭",
+    items: [
+      { href: "/topics", label: "家庭议题", icon: MessagesSquare },
+      { href: "/profiles", label: "成员与好友", icon: Users },
+      { href: "/assets", label: "物品与资产", icon: Boxes },
+    ],
+  },
+  {
+    label: "探索",
+    items: [{ href: "/search", label: "搜索", icon: Search }],
+  },
 ];
 
 function active(pathname: string, href: string, match?: string[]) {
@@ -92,27 +110,34 @@ export function AppNavigation({
           记录一点
         </button>
 
-        <nav className="mt-6 flex flex-col gap-0.5" aria-label="主导航">
-          {sideItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = active(pathname, item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                prefetch
-                className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] transition ${
-                  isActive
-                    ? "bg-accent-soft/80 font-semibold text-ink"
-                    : "text-muted hover:bg-raised hover:text-ink"
-                }`}
-              >
-                <Icon size={17} strokeWidth={1.8} className={isActive ? "text-accent" : ""} />
-                {item.label}
-                {isActive ? <span className="ml-auto h-1.5 w-1.5 rounded-full bg-accent" /> : null}
-              </Link>
-            );
-          })}
+        <nav className="mt-6 flex flex-col gap-4" aria-label="主导航">
+          {sideGroups.map((group) => (
+            <section key={group.label}>
+              <p className="px-3 pb-1.5 text-[10px] font-semibold tracking-[0.14em] text-faint">{group.label}</p>
+              <div className="flex flex-col gap-0.5">
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = active(pathname, item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      prefetch
+                      className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] transition ${
+                        isActive
+                          ? "bg-accent-soft/80 font-semibold text-ink"
+                          : "text-muted hover:bg-raised hover:text-ink"
+                      }`}
+                    >
+                      <Icon size={17} strokeWidth={1.8} className={isActive ? "text-accent" : ""} />
+                      {item.label}
+                      {isActive ? <span className="ml-auto h-1.5 w-1.5 rounded-full bg-accent" /> : null}
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
         </nav>
 
         <div className="mt-auto space-y-3 pt-6">

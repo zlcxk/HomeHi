@@ -242,11 +242,12 @@ npm run worker:prod  # 另开进程
 
 ## 数据、权限与备份
 
-### 可见性
+### 家庭访问边界
 
-- 每个条目、日程、待办、媒体、家人档案、旅行都有 `HOUSEHOLD`（家庭可见）或 `PRIVATE`（仅自己）两种可见性。
-- 列表、详情、搜索、导出和 API 使用同一套条件（`householdId` + 可见性），不存在「列表看不到但直链能打开」的路径。
-- 媒体接口 `/api/media/[id]/{thumb,display,playback,file}` 在返回文件前重新校验资源归属与可见性；私人媒体的存储目录不通过静态资源暴露。
+- 家庭成员共享家庭记录、日程、待办、媒体、档案、议题、资产和旅行；内容访问只由 `householdId` 隔离。
+- `createdBy`、`uploadedBy` 用于显示创建者和追溯，不再限制同一家庭成员查看或共同维护内容。
+- 媒体接口 `/api/media/[id]/{thumb,display,playback,file}` 仍要求登录并校验家庭归属；媒体不会通过静态资源公开到互联网。
+- OWNER 只负责成员管理、家庭配置和系统级设置。历史 PRIVATE 内容在 2.0 迁移后会转为家庭共享，详见 [升级说明](docs/homehi-2.0-upgrade.md)。
 
 ### 导出与备份
 

@@ -5,7 +5,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
-  Lock,
   Trash2,
 } from "lucide-react";
 import { requireContext } from "@/lib/auth";
@@ -30,7 +29,7 @@ export default async function PhotoDetailPage({ params }: { params: Promise<{ id
       uploader: { select: { displayName: true } },
       entryLinks: {
         include: {
-          entry: { select: { id: true, title: true, occurredAt: true, status: true, visibility: true, createdBy: true } },
+          entry: { select: { id: true, title: true, occurredAt: true, status: true } },
         },
       },
     },
