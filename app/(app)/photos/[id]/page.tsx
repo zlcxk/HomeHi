@@ -189,11 +189,6 @@ export default async function PhotoDetailPage({ params }: { params: Promise<{ id
             {media.displaySize ? <span>详情版 {formatBytes(media.displaySize)}</span> : null}
           </>
         )}
-        {false ? (
-          <span className="inline-flex items-center gap-1">
-            <Lock size={10} /> 仅自己
-          </span>
-        ) : null}
         <span className="ml-auto">{media.uploader.displayName} 上传</span>
       </div>
 
