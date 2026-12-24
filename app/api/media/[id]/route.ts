@@ -30,9 +30,6 @@ export async function DELETE(
   if (!media || media.householdId !== context.household.id) {
     return NextResponse.json({ error: "文件不存在" }, { status: 404 });
   }
-  if (media.uploadedBy !== context.user.id && context.role !== "OWNER") {
-    return NextResponse.json({ error: "没有权限删除这个文件" }, { status: 403 });
-  }
 
   if (media.status !== "ACTIVE") {
     return NextResponse.json({ ok: true, purged: false });
