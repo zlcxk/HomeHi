@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BookOpen,
   Boxes,
@@ -81,6 +81,7 @@ export function AppNavigation({
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setOpen(false);
@@ -89,14 +90,46 @@ export function AppNavigation({
   useEffect(() => {
     if (!open) return;
     const original = document.body.style.overflow;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     document.body.style.overflow = "hidden";
+
+    const focusable = () =>
+      Array.from(
+        dialogRef.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      );
+
+    focusable()[0]?.focus();
+
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const nodes = focusable();
+      if (nodes.length === 0) {
+        event.preventDefault();
+        dialogRef.current?.focus();
+        return;
+      }
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
+
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = original;
       window.removeEventListener("keydown", onKey);
+      previousFocus?.focus();
     };
   }, [open]);
 
@@ -153,7 +186,7 @@ export function AppNavigation({
             <Settings size={15} className="text-faint" />
           </Link>
           <p className="px-1 text-[10.5px] leading-relaxed text-faint">
-            HomeHi · 数据只属于你家
+            HomeHi · 家庭共同空间
             <br />
             {userEmail}
           </p>
@@ -188,7 +221,7 @@ export function AppNavigation({
             onClick={() => setOpen(false)}
             aria-label="关闭"
           />
-          <div className="animate-sheet relative w-full max-w-[480px] px-3 pb-[calc(12px+env(safe-area-inset-bottom))] sm:px-4 sm:pb-0">
+          <div ref={dialogRef} tabIndex={-1} className="animate-sheet relative w-full max-w-[480px] px-3 pb-[calc(12px+env(safe-area-inset-bottom))] outline-none sm:px-4 sm:pb-0">
             <div className="sheet p-5 sm:mb-6 sm:rounded-[32px]">
               <div className="mb-4 flex items-center justify-between">
                 <div>
@@ -222,8 +255,9 @@ export function AppNavigation({
                 />
               </div>
 
-              <div className="mt-4 grid grid-cols-6 gap-1 border-t border-line pt-3">
+              <div className="mt-4 grid grid-cols-4 gap-1 border-t border-line pt-3">
                 {[
+                  { href: "/photos/upload", label: "上传照片", icon: Images },
                   { href: "/calendar", label: "日历", icon: CalendarDays },
                   { href: "/tasks", label: "待办", icon: ListTodo },
                   { href: "/topics", label: "议题", icon: MessagesSquare },

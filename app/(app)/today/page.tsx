@@ -290,6 +290,8 @@ export default async function TodayPage() {
         </div>
       ) : null}
 
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+        <div className="min-w-0">
       <section className="mb-8">
         <div className="mb-2.5 flex items-baseline justify-between gap-3">
           <h2 className="flex items-center gap-2 font-display text-[19px] leading-tight">
@@ -414,6 +416,8 @@ export default async function TodayPage() {
         </section>
       ) : null}
 
+        </div>
+        <div className="min-w-0">
       <section className="mb-8">
         <div className="mb-2.5 flex items-baseline justify-between">
           <h2 className="font-display text-[19px] leading-tight">最近的生活</h2>
@@ -525,6 +529,8 @@ export default async function TodayPage() {
           </div>
         </section>
       ) : null}
+        </div>
+      </div>
     </div>
   );
 }
