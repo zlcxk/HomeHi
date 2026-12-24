@@ -18,6 +18,7 @@ import {
   formString,
   householdSchema,
   memberSchema,
+  appearanceSchema,
   profileSettingsSchema,
   storageSchema,
   type ActionState,
@@ -309,4 +310,20 @@ export async function sendTestEmailAction(
       error: `发送失败：${error instanceof Error ? error.message : "未知错误"}`,
     };
   }
+}
+
+
+export async function updateAppearanceAction(visualStyle: string, appearanceMode: string): Promise<void> {
+  const context = await getContext();
+  if (!context) return;
+  const parsed = appearanceSchema.safeParse({ visualStyle, appearanceMode });
+  if (!parsed.success) return;
+  await prisma.user.update({
+    where: { id: context.user.id },
+    data: {
+      visualStyle: parsed.data.visualStyle,
+      appearanceMode: parsed.data.appearanceMode,
+    },
+  });
+  revalidatePath("/", "layout");
 }

@@ -114,6 +114,8 @@ export type AppContext = {
     notifyTask: boolean;
     notifyOther: boolean;
     avatarMediaId: string | null;
+    visualStyle: string;
+    appearanceMode: string;
   };
   household: {
     id: string;
@@ -150,6 +152,8 @@ export const getContext = cache(async (): Promise<AppContext | null> => {
       notifyTask: membership.user.notifyTask,
       notifyOther: membership.user.notifyOther,
       avatarMediaId: membership.user.avatarMediaId,
+      visualStyle: membership.user.visualStyle,
+      appearanceMode: membership.user.appearanceMode,
     },
     household: {
       id: membership.household.id,
