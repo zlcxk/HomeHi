@@ -24,6 +24,17 @@ export const IP_THROTTLE: ThrottlePolicy = {
   lockMs: 15 * 60_000,
 };
 
+const PASSWORD_RESET_EMAIL_THROTTLE: ThrottlePolicy = {
+  maxFailures: 3,
+  windowMs: 15 * 60_000,
+  lockMs: 15 * 60_000,
+};
+const PASSWORD_RESET_IP_THROTTLE: ThrottlePolicy = {
+  maxFailures: 10,
+  windowMs: 15 * 60_000,
+  lockMs: 15 * 60_000,
+};
+
 export type ThrottleBucket = { key: string; policy: ThrottlePolicy };
 
 export type ThrottleRow = {
@@ -54,6 +65,20 @@ export function loginThrottleBuckets(email: string, ip: string): ThrottleBucket[
   const normalizedIp = ip.trim();
   if (normalizedIp && normalizedIp !== "unknown") {
     buckets.push({ key: throttleKey("ip", normalizedIp), policy: IP_THROTTLE });
+  }
+  return buckets;
+}
+
+export function passwordResetThrottleBuckets(email: string, ip: string): ThrottleBucket[] {
+  const buckets: ThrottleBucket[] = [
+    { key: throttleKey("email", `password-reset:${normalizeLoginEmail(email)}`), policy: PASSWORD_RESET_EMAIL_THROTTLE },
+  ];
+  const normalizedIp = ip.trim();
+  if (normalizedIp && normalizedIp !== "unknown") {
+    buckets.push({
+      key: throttleKey("ip", `password-reset:${normalizedIp}`),
+      policy: PASSWORD_RESET_IP_THROTTLE,
+    });
   }
   return buckets;
 }

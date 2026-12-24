@@ -133,3 +133,30 @@ export async function sendTestEmail(to: string, appUrl: string): Promise<void> {
     </div>`,
   });
 }
+
+export async function sendPasswordResetEmail(to: string, resetUrl: string): Promise<void> {
+  const transport = getTransport();
+  const safeUrl = escapeHtml(resetUrl);
+  const subject = "[HomeHi] 重置登录密码";
+  const text = [
+    "我们收到了你的 HomeHi 密码重置请求。",
+    "",
+    "请在 30 分钟内打开以下一次性链接设置新密码：",
+    resetUrl,
+    "",
+    "如果不是你本人操作，请忽略这封邮件。你的当前密码不会因此改变。",
+  ].join("\n");
+  const html = `<!doctype html>
+<html lang="zh-CN"><body style="margin:0;padding:32px 16px;background:#f4f1e9;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans SC',sans-serif;color:#1d1b17;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;background:#fffdf8;border:1px solid #e2dccf;border-radius:24px;">
+    <tr><td style="padding:30px;">
+      <p style="margin:0;color:#9a9488;font-size:12px;letter-spacing:.14em;">HOMEHI · ACCOUNT RECOVERY</p>
+      <h1 style="margin:20px 0 10px;font-size:25px;">重置登录密码</h1>
+      <p style="color:#6b655b;line-height:1.7;">我们收到了你的密码重置请求。链接仅能使用一次，并将在 30 分钟后失效。</p>
+      <p style="margin:26px 0;"><a href="${safeUrl}" style="display:inline-block;background:#1d1b17;color:#f4f1e9;text-decoration:none;font-size:14px;padding:13px 22px;border-radius:999px;">重置我的密码</a></p>
+      <p style="color:#9a9488;font-size:12px;line-height:1.7;">如果不是你本人操作，请忽略这封邮件。你的当前密码不会因此改变。</p>
+    </td></tr>
+  </table>
+</body></html>`;
+  await transport.sendMail({ from: smtpStatus().from, to, subject, text, html });
+}
