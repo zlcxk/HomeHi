@@ -135,17 +135,17 @@ export function AppNavigation({
 
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[254px] flex-col border-r border-line bg-paper px-5 py-7 lg:flex">
+      <aside className="app-sidebar fixed inset-y-0 left-0 z-30 hidden w-[254px] flex-col border-r border-line bg-paper px-5 py-7 lg:flex">
         <Brand />
 
-        <button type="button" className="btn btn-primary mt-7 w-full" onClick={() => setOpen(true)}>
+        <button type="button" className="app-sidebar-create btn btn-primary mt-7 w-full" onClick={() => setOpen(true)}>
           <Plus size={17} strokeWidth={2.2} />
           记录一点
         </button>
 
-        <nav className="mt-6 flex flex-col gap-4" aria-label="主导航">
+        <nav className="app-sidebar-nav mt-6 flex flex-col gap-4" aria-label="主导航">
           {sideGroups.map((group) => (
-            <section key={group.label}>
+            <section key={group.label} className="app-nav-group">
               <p className="px-3 pb-1.5 text-[10px] font-semibold tracking-[0.14em] text-faint">{group.label}</p>
               <div className="flex flex-col gap-0.5">
                 {group.items.map((item) => {
@@ -156,7 +156,7 @@ export function AppNavigation({
                       key={item.href}
                       href={item.href}
                       prefetch
-                      className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] transition ${
+                      className={`app-nav-link group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] transition ${
                         isActive
                           ? "bg-accent-soft/80 font-semibold text-ink"
                           : "text-muted hover:bg-raised hover:text-ink"
@@ -176,7 +176,7 @@ export function AppNavigation({
         <div className="mt-auto space-y-3 pt-6">
           <Link
             href="/settings/profile"
-            className="flex items-center gap-2.5 rounded-2xl border border-line bg-surface p-2.5 transition hover:bg-raised"
+            className="app-sidebar-profile flex items-center gap-2.5 rounded-2xl border border-line bg-surface p-2.5 transition hover:bg-raised"
           >
             <Avatar name={userName} src={avatarUrl} size={34} />
             <span className="min-w-0 flex-1">
@@ -193,7 +193,7 @@ export function AppNavigation({
         </div>
       </aside>
 
-      <nav className="tabbar glassbar lg:hidden" aria-label="主导航">
+      <nav className="app-mobile-nav tabbar glassbar lg:hidden" aria-label="主导航">
         <TabItem item={mobileItems[0]} pathname={pathname} />
         <TabItem item={mobileItems[1]} pathname={pathname} />
         <button

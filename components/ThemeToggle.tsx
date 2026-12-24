@@ -8,7 +8,7 @@ type VisualStyle = "editorial" | "memphis" | "pop-art" | "clay" | "swiss";
 type AppearanceMode = "light" | "dark" | "system";
 
 const STYLES: { value: VisualStyle; label: string; description: string }[] = [
-  { value: "editorial", label: "基础 · Classic", description: "保留 HomeHi 原有布局与视觉习惯" },
+  { value: "editorial", label: "默认", description: "HomeHi 原始设计 · 熟悉、克制、易读" },
   { value: "memphis", label: "Memphis · 趣味生活", description: "几何拼贴 · 非对称卡片 · 明快节奏" },
   { value: "pop-art", label: "Pop Art · 活力生活", description: "漫画分镜 · 粗描边 · 强烈视觉焦点" },
   { value: "clay", label: "Clay · 柔和生活", description: "柔软层次 · 凹凸表面 · 触感控件" },
@@ -75,7 +75,7 @@ export function ThemeToggle({ initialStyle, initialMode }: {
         <div className="mb-3">
           <h2 className="text-[13px] font-semibold">视觉风格</h2>
           <p className="mt-1 text-[11.5px] text-faint">
-            基础主题保持 HomeHi 原貌；其他风格拥有独立的页面构图、模块形态与交互反馈。
+            默认主题保持 HomeHi 原貌；其他风格拥有独立的页面构图、模块形态与交互反馈。
           </p>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
