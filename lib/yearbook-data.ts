@@ -42,10 +42,19 @@ export async function buildYearbookDraft(
     occurredAt: { gte: start, lte: end },
   };
 
+  const monthRanges = Array.from({ length: 12 }, (_, index) => {
+    const monthStart = localStart.plus({ months: index });
+    const monthEnd = monthStart.plus({ months: 1 }).minus({ milliseconds: 1 });
+    return {
+      start: monthStart.toUTC().toJSDate(),
+      end: monthEnd.toUTC().toJSDate(),
+    };
+  });
+
   const [
     photoCount,
     videoCount,
-    mediaRows,
+    monthlyMediaRows,
     entries,
     entryCount,
     eventRows,
@@ -56,22 +65,37 @@ export async function buildYearbookDraft(
   ] = await Promise.all([
     prisma.media.count({ where: { ...mediaDateWhere, mediaType: "IMAGE" } }),
     prisma.media.count({ where: { ...mediaDateWhere, mediaType: "VIDEO" } }),
-    prisma.media.findMany({
-      where: { ...mediaDateWhere, mediaType: { in: ["IMAGE", "VIDEO"] } },
-      orderBy: [{ favorite: "desc" }, { takenAt: "desc" }, { createdAt: "desc" }],
-      take: MEDIA_CANDIDATE_LIMIT,
-      select: {
-        id: true,
-        mediaType: true,
-        thumbnailKey: true,
-        caption: true,
-        favorite: true,
-        takenAt: true,
-        createdAt: true,
-        width: true,
-        height: true,
-      },
-    }),
+    Promise.all(
+      monthRanges.map(({ start: monthStart, end: monthEnd }) =>
+        prisma.media.findMany({
+          where: {
+            householdId: viewer.householdId,
+            status: "ACTIVE",
+            mediaType: { in: ["IMAGE", "VIDEO"] },
+            OR: [
+              { takenAt: { gte: monthStart, lte: monthEnd } },
+              {
+                takenAt: null,
+                createdAt: { gte: monthStart, lte: monthEnd },
+              },
+            ],
+          },
+          orderBy: [{ favorite: "desc" }, { takenAt: "desc" }, { createdAt: "desc" }],
+          take: MEDIA_CANDIDATE_LIMIT / 12,
+          select: {
+            id: true,
+            mediaType: true,
+            thumbnailKey: true,
+            caption: true,
+            favorite: true,
+            takenAt: true,
+            createdAt: true,
+            width: true,
+            height: true,
+          },
+        }),
+      ),
+    ),
     prisma.entry.findMany({
       where: entryWhere,
       orderBy: [{ occurredAt: "desc" }, { id: "desc" }],
@@ -170,6 +194,7 @@ export async function buildYearbookDraft(
     }),
   ]);
 
+  const mediaRows = monthlyMediaRows.flat();
   const profileNames = new Map(profiles.map((profile) => [profile.id, profile.name]));
   const media = mediaRows.map((row) => {
     const capturedAt = row.takenAt ?? row.createdAt;
@@ -180,7 +205,10 @@ export async function buildYearbookDraft(
       date: local.toISODate() ?? local.toFormat("yyyy-MM-dd"),
       month: local.month,
       capturedAt: capturedAt.toISOString(),
-      thumbUrl: `/api/media/${row.id}/thumb?v=${encodeURIComponent(row.thumbnailKey ?? "0")}`,
+      thumbUrl:
+        row.thumbnailKey || row.mediaType === "IMAGE"
+          ? `/api/media/${row.id}/thumb?v=${encodeURIComponent(row.thumbnailKey ?? "0")}`
+          : null,
       caption: row.caption,
       favorite: row.favorite,
       width: row.width,
