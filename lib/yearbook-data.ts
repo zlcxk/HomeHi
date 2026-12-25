@@ -129,6 +129,7 @@ export async function buildYearbookDraft(
     prisma.calendarEvent.findMany({
       where: {
         ...eventWhere(viewer),
+        recurrenceType: { in: ["NONE", "MONTHLY", "YEARLY"] },
         startsAt: { lte: end },
         OR: [{ recurrenceUntil: null }, { recurrenceUntil: { gte: start } }],
       },
