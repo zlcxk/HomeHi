@@ -85,6 +85,16 @@ describe("yearbook auto curation", () => {
     expect(result.coverMediaId).toBe("linked");
   });
 
+  it("prefers a visible thumbnail for the annual cover over a video without one", () => {
+    const result = curateYearbook(input({
+      media: [
+        media("video-no-thumb", 1, 1, { mediaType: "VIDEO", thumbUrl: null, favorite: true }),
+        media("image-thumb", 1, 2),
+      ],
+    }));
+    expect(result.coverMediaId).toBe("image-thumb");
+  });
+
   it("limits a single day to two photos in a monthly chapter", () => {
     const candidates = [
       media("day-a", 7, 7, { favorite: true }),
