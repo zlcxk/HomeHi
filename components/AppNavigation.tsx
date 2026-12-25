@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
+  BookHeart,
   BookOpen,
   Boxes,
   CalendarDays,
@@ -46,6 +47,7 @@ const sideGroups = [
     items: [
       { href: "/timeline", label: "时光", icon: BookOpen },
       { href: "/photos", label: "照片", icon: Images },
+      { href: "/yearbook", label: "年度回忆", icon: BookHeart },
       { href: "/travel", label: "旅行", icon: Compass },
     ],
   },
