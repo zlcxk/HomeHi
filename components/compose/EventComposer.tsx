@@ -62,8 +62,9 @@ export function EventComposer({
   const [mode, setMode] = useState<"SOLAR" | "LUNAR">(initial?.isLunar ? "LUNAR" : "SOLAR");
   const [start, setStart] = useState(initial?.start || defaultStart);
   const [end, setEnd] = useState(initial?.end || "");
-  const [lunarTime, setLunarTime] = useState(
-    initial?.start?.includes("T") ? initial.start.slice(11, 16) : "09:00",
+  const initialTimeValue = initial?.start || defaultStart;
+  const [eventTime, setEventTime] = useState(
+    initialTimeValue.includes("T") ? initialTimeValue.slice(11, 16) : "09:00",
   );
   const [visibility, setVisibility] = useState(
     initial?.visibility || (defaultVisibility === "PRIVATE" ? "PRIVATE" : "HOUSEHOLD"),
@@ -73,9 +74,11 @@ export function EventComposer({
 
   function toggleAllDay() {
     if (!allDay) {
+      setEventTime("09:00");
       setStart((value) => (value.includes("T") ? value.slice(0, 10) : value));
       setEnd((value) => (value.includes("T") ? value.slice(0, 10) : value));
     } else {
+      setEventTime("09:00");
       setStart((value) => (value.includes("T") ? value : `${value}T09:00`));
       setEnd((value) => (value.includes("T") ? value : value ? `${value}T10:00` : ""));
     }
@@ -152,8 +155,11 @@ export function EventComposer({
                   <input
                     id="event-solar-time"
                     type="time"
-                    value={start.includes("T") ? start.slice(11, 16) : "09:00"}
-                    onChange={(event) => setStart((value) => `${value.slice(0, 10)}T${event.target.value}`)}
+                    value={eventTime}
+                    onChange={(event) => {
+                      setEventTime(event.target.value);
+                      setStart((value) => `${value.slice(0, 10)}T${event.target.value}`);
+                    }}
                     disabled={allDay}
                     className="field"
                   />
@@ -183,8 +189,8 @@ export function EventComposer({
                       id="event-lunar-time"
                       name="lunarTime"
                       type="time"
-                      value={lunarTime}
-                      onChange={(event) => setLunarTime(event.target.value)}
+                      value={eventTime}
+                      onChange={(event) => setEventTime(event.target.value)}
                       className="field"
                     />
                   </div>
