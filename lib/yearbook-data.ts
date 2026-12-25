@@ -252,7 +252,7 @@ export async function buildYearbookDraft(
       timezone,
       event.recurrenceType === "MONTHLY" ? 12 : 1,
     );
-    const profileIds = parseStringArray(event.relatedProfileIds);
+    const profileIds = parseStringArray(event.relatedProfileIds).filter((id) => profileNames.has(id));
     for (const occurrence of occurrences) {
       const local = DateTime.fromJSDate(occurrence).setZone(timezone);
       eventCandidates.push({
