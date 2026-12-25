@@ -73,6 +73,11 @@ export function YearbookExperience({
     currentSlide.kind === "month"
       ? snapshot.months.find((item) => item.month === currentSlide.month)
       : null;
+  const activeMonthHighlights =
+    currentSlide.kind === "month"
+      ? snapshot.highlights.filter((item) => Number(item.date.slice(5, 7)) === currentSlide.month)
+      : [];
+  const activeMonthHighlight = activeMonthHighlights[0] ?? null;
   const activeMediaCandidate =
     currentSlide.kind === "month"
       ? activeMonth?.mediaIds.map((id) => mediaById.get(id)).find((item) => Boolean(item?.thumbUrl)) ?? null
@@ -193,23 +198,35 @@ export function YearbookExperience({
                 </span>
               </div>
             ) : null}
+            {currentSlide.kind === "month" && activeMonthHighlight ? (
+              <div className="mt-5 max-w-[540px] rounded-2xl border border-white/25 bg-black/25 px-4 py-3 backdrop-blur-sm">
+                <p className="text-[9px] font-semibold tracking-[0.16em] text-white/65">
+                  {KIND_LABEL[activeMonthHighlight.kind] ?? "家庭时刻"} · {activeMonthHighlight.date.slice(5).replace("-", "/")}
+                </p>
+                <p className="mt-1 text-[14px] font-semibold text-white">
+                  {activeMonthHighlight.title}
+                </p>
+                {activeMonthHighlight.location ? (
+                  <p className="mt-1 text-[10px] text-white/75">{activeMonthHighlight.location}</p>
+                ) : null}
+              </div>
+            ) : null}
             {currentSlide.kind === "month" && activeMonth?.mediaIds.length ? (
-              <div className="mt-5 flex gap-2">
+              <div className="mt-4 flex gap-2">
                 {activeMonth.mediaIds
-                  .slice(1, 4)
-                  .map((id) => mediaById.get(id))
-                  .filter((item) => Boolean(item?.thumbUrl))
-                  .map((item) => {
-                  return item ? (
+                  .filter((id) => id !== activeMedia?.id)
+                  .map((id) => ({ id, item: mediaById.get(id) }))
+                  .filter((entry) => Boolean(entry.item?.thumbUrl))
+                  .slice(0, 3)
+                  .map(({ id, item }) => (
                     <img
                       key={id}
-                      src={item.thumbUrl}
-                      alt={item.caption || ""}
+                      src={item?.thumbUrl ?? ""}
+                      alt={item?.caption || ""}
                       className="h-14 w-14 rounded-xl border border-white/35 object-cover shadow-lg sm:h-[72px] sm:w-[72px]"
                       loading="lazy"
                     />
-                  ) : null;
-                })}
+                  ))}
               </div>
             ) : null}
           </div>
@@ -240,11 +257,13 @@ export function YearbookExperience({
         </div>
       </section>
 
-      <section className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <section className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
         <StatCard icon={<Heart size={16} />} value={snapshot.counts.photos} label="照片记录" />
         <StatCard icon={<Film size={16} />} value={snapshot.counts.videos} label="视频记录" />
+        <StatCard icon={<BookHeart size={16} />} value={snapshot.counts.entries} label="生活记录" />
         <StatCard icon={<CalendarDays size={16} />} value={snapshot.counts.calendarEvents} label="日历时刻" />
         <StatCard icon={<Check size={16} />} value={snapshot.counts.completedTasks} label="完成的待办" />
+        <StatCard icon={<MapPin size={16} />} value={snapshot.counts.visitedPlaces} label="旅行打卡" />
       </section>
 
       {snapshot.months.some((item) => item.mediaIds.length > 0 || item.highlightCount > 0) ? (
