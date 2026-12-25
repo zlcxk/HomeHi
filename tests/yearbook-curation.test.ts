@@ -109,12 +109,14 @@ describe("yearbook auto curation", () => {
 
   it("filters the final selection without changing the original generated draft", () => {
     const draft = curateYearbook(input({
-      media: [media("keep", 2, 1, { favorite: true }), media("remove", 2, 2)],
+      media: [media("keep", 2, 1, { favorite: true }), media("remove", 3, 2)],
       photoCount: 2,
     }));
     const saved = finalizeYearbookSnapshot(draft, ["keep", "not-in-draft"], "  我们的特别一年  ");
     expect(saved.media.map((item) => item.id)).toEqual(["keep"]);
     expect(saved.months[1].mediaIds).toEqual(["keep"]);
+    expect(saved.months[2].mediaIds).toEqual([]);
+    expect(saved.counts.activeMonths).toBe(1);
     expect(saved.coverMediaId).toBe("keep");
     expect(saved.title).toBe("我们的特别一年");
     expect(draft.media).toHaveLength(2);
