@@ -487,7 +487,7 @@ export function YearbookExperience({
                 <LockKeyhole size={15} /> 这份年度回忆已固定保存
               </div>
               <p className="mt-1 text-[11px] text-muted">
-                {savedAt ? `保存于 ${new Date(savedAt).toLocaleString()}` : "已保存为家庭年度档案"}。之后新增的照片不会改变精选列表；原始媒体被彻底删除后，其影像仍可能无法显示。
+                {savedAt ? `保存于 ${savedAt}` : "已保存为家庭年度档案"}。之后新增的照片不会改变精选列表；原始媒体被彻底删除后，其影像仍可能无法显示。
               </p>
             </>
           ) : (
