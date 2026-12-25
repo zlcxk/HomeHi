@@ -39,11 +39,13 @@ export function YearbookExperience({
   saved,
   savedAt,
   householdName,
+  finalizationAvailable,
 }: {
   initialSnapshot: YearbookSnapshot;
   saved: boolean;
   savedAt: string | null;
   householdName: string;
+  finalizationAvailable: boolean;
 }) {
   const router = useRouter();
   const [title, setTitle] = useState(initialSnapshot.title);
@@ -89,10 +91,11 @@ export function YearbookExperience({
   const activeMedia = activeMediaCandidate;
   const activeMediaUrl = activeMedia?.thumbUrl ?? null;
   const canSave =
-    snapshot.media.length > 0 ||
-    snapshot.highlights.length > 0 ||
-    snapshot.counts.completedTasks > 0 ||
-    snapshot.counts.visitedPlaces > 0;
+    finalizationAvailable &&
+    (snapshot.media.length > 0 ||
+      snapshot.highlights.length > 0 ||
+      snapshot.counts.completedTasks > 0 ||
+      snapshot.counts.visitedPlaces > 0);
 
   function moveSlide(direction: -1 | 1) {
     setSlideIndex(Math.max(0, Math.min(slides.length - 1, displayIndex + direction)));
@@ -162,7 +165,7 @@ export function YearbookExperience({
               </span>
             ) : (
               <span className="rounded-full border border-white/25 bg-black/20 px-2.5 py-1 text-[10px] text-white/85 backdrop-blur">
-                自动精选预览
+                {finalizationAvailable ? "年度已结束 · 可正式保存" : "年度进行中 · 预览模式"}
               </span>
             )}
           </div>
@@ -405,7 +408,7 @@ export function YearbookExperience({
             <p className="eyebrow">Curated moments</p>
             <h2 className="font-display mt-1 text-[24px]">年度精选影像</h2>
             <p className="mt-1 text-[11px] text-muted">
-              {snapshot.media.length} / {initialSnapshot.media.length} 张保留在最终回忆中
+              {snapshot.media.length} / {initialSnapshot.media.length} 张精选影像
             </p>
           </div>
           {!saved ? (
@@ -501,7 +504,11 @@ export function YearbookExperience({
                 maxLength={64}
                 className="field w-full max-w-[320px]"
               />
-              <p className="mt-1 text-[10.5px] text-muted">确认后固定当前精选与顺序；原始媒体仍由照片库管理，彻底删除源文件可能导致回忆中的影像无法显示。</p>
+              <p className="mt-1 text-[10.5px] text-muted">
+                {finalizationAvailable
+                  ? "确认后固定当前精选与顺序；原始媒体仍由照片库管理，彻底删除源文件可能导致回忆中的影像无法显示。"
+                  : `当前年度尚未结束。你可以继续预览和调整，但这些调整不会固定为最终档案；请在 ${year + 1} 年 1 月 1 日后重新检查并保存。 `}
+              </p>
             </>
           )}
         </div>
@@ -511,8 +518,9 @@ export function YearbookExperience({
             onClick={confirmYearbook}
             disabled={isPending || !canSave}
             className="btn btn-primary shrink-0"
+            title={!finalizationAvailable ? `次年 1 月 1 日起开放正式保存` : undefined}
           >
-            <BookHeart size={15} /> {isPending ? "正在保存…" : "保存年度回忆"}
+            <BookHeart size={15} /> {isPending ? "正在保存…" : finalizationAvailable ? "保存年度回忆" : "次年开放保存"}
           </button>
         ) : null}
       </section>
