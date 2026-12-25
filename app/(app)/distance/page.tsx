@@ -67,6 +67,10 @@ export default async function DistancePage() {
     maxDistanceMeters: record.maxDistanceMeters,
     lastDistanceMeters: record.lastDistanceMeters,
     lastMeasuredAt: record.lastMeasuredAt.toISOString(),
+    lastMeasuredAtLabel: DateTime.fromJSDate(record.lastMeasuredAt)
+      .setZone(context.household.timezone)
+      .setLocale("zh-CN")
+      .toFormat("M月d日 HH:mm"),
   }));
   const currentUserEnabled = consentMap.get(context.user.id) ?? false;
 
