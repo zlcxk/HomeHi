@@ -289,7 +289,7 @@ export function UnifiedCalendarDatePicker({
     : selectedSolar ? formatSolar(selectedSolar) : placeholder;
   const selectedSubtitle = mode === "LUNAR"
     ? lunarPreview ? `对应公历 · ${formatSolar(lunarPreview)}` : hasLunarSelection ? "正在核对农历日期…" : "选择一个农历日期"
-    : solarLunarLabel || (selectedSolar ? "公历日期" : "支持公历与农历切换");
+    : solarLunarLabel || (selectedSolar ? "公历日期" : showModeToggle ? "支持公历与农历切换" : "快速选择公历日期");
 
   function selectSolarDay(day: number) {
     const next = { year: solarView.year, month: solarView.month, day };
