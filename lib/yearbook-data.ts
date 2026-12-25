@@ -26,7 +26,9 @@ export async function buildYearbookDraft(
   timezone: string,
 ): Promise<YearbookSnapshot> {
   const localStart = DateTime.fromObject({ year, month: 1, day: 1 }, { zone: timezone }).startOf("day");
-  const localEnd = localStart.plus({ years: 1 }).minus({ milliseconds: 1 });
+  const naturalYearEnd = localStart.plus({ years: 1 }).minus({ milliseconds: 1 });
+  const localNow = DateTime.now().setZone(timezone);
+  const localEnd = year === localNow.year && localNow < naturalYearEnd ? localNow : naturalYearEnd;
   const start = localStart.toUTC().toJSDate();
   const end = localEnd.toUTC().toJSDate();
   const mediaDateWhere: Prisma.MediaWhereInput = {
@@ -44,7 +46,8 @@ export async function buildYearbookDraft(
 
   const monthRanges = Array.from({ length: 12 }, (_, index) => {
     const monthStart = localStart.plus({ months: index });
-    const monthEnd = monthStart.plus({ months: 1 }).minus({ milliseconds: 1 });
+    const naturalMonthEnd = monthStart.plus({ months: 1 }).minus({ milliseconds: 1 });
+    const monthEnd = naturalMonthEnd > localEnd ? localEnd : naturalMonthEnd;
     return {
       start: monthStart.toUTC().toJSDate(),
       end: monthEnd.toUTC().toJSDate(),
@@ -263,7 +266,8 @@ export async function buildYearbookDraft(
     (profile) => profile.birthday && ["PERSON", "PET"].includes(profile.profileType),
   );
   for (const profile of peopleWithBirthdays) {
-    for (let offset = 0; offset < localStart.daysInYear; offset += 1) {
+    const daysToScan = Math.floor(localEnd.startOf("day").diff(localStart, "days").days) + 1;
+    for (let offset = 0; offset < daysToScan; offset += 1) {
       const day = localStart.plus({ days: offset });
       if (!birthdayOccursOn(profile, day, timezone)) continue;
       birthdays.push({
