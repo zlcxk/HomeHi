@@ -7,6 +7,7 @@ import { saveTripAction } from "@/app/actions/travel";
 import { MediaUploader } from "@/components/MediaUploader";
 import { SaveBar } from "@/components/compose/SaveBar";
 import { VisibilityControl } from "@/components/pickers/VisibilityControl";
+import { DatePickerField } from "@/components/pickers/DatePickerField";
 import { FormMessage } from "@/components/FormMessage";
 import { SubmitButton } from "@/components/SubmitButton";
 import { TRIP_KINDS, TRIP_STATUSES } from "@/lib/travel";
@@ -260,24 +261,24 @@ export function TripForm({
                 <label className="label" htmlFor="trip-start">
                   出发
                 </label>
-                <input
+                <DatePickerField
                   id="trip-start"
                   name="startDate"
-                  type="date"
                   defaultValue={initial?.startDate || ""}
-                  className="field"
+                  placeholder="选择出发日期"
+                  allowClear
                 />
               </div>
               <div>
                 <label className="label" htmlFor="trip-end">
                   返程
                 </label>
-                <input
+                <DatePickerField
                   id="trip-end"
                   name="endDate"
-                  type="date"
                   defaultValue={initial?.endDate || ""}
-                  className="field"
+                  placeholder="选择返程日期"
+                  allowClear
                 />
               </div>
             </div>
