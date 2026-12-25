@@ -137,6 +137,7 @@ export function UnifiedCalendarDatePicker({
         setLunarDay(lunar.getDay());
         setLunarViewYear(lunar.getYear());
         setLunarViewMonth(lunar.getMonth());
+        setHasLunarSelection(true);
       }
     }
     lastMode.current = mode;
