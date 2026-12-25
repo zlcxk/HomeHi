@@ -101,7 +101,7 @@ export default async function YearbookPage({
         <div className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-[11px] text-muted">
           <BookHeart size={14} className="shrink-0 text-accent" />
           <span>
-            {savedRecord.title} · {savedRecord.snapshotVersion === 1 ? "固定版本" : "历史版本"}
+            {savedRecord.title}
           </span>
           <span className="ml-auto shrink-0 tabular-nums">
             {DateTime.fromJSDate(savedRecord.savedAt).setZone(timezone).toFormat("yyyy年M月d日")}
@@ -131,7 +131,6 @@ export default async function YearbookPage({
         <Link href="/photos" className="transition hover:text-ink">
           返回照片
         </Link>
-        <span>只读取当前家庭可见的记录 · 不使用 AI 生成内容</span>
       </div>
     </div>
   );
