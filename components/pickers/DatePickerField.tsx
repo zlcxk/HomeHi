@@ -91,6 +91,7 @@ export function DateTimePickerField({
   allowClear = false,
   includeTime = true,
   defaultTime = "09:00",
+  required = false,
   className = "",
 }: DateValueProps & {
   includeTime?: boolean;
@@ -128,6 +129,7 @@ export function DateTimePickerField({
             showModeToggle={false}
             placeholder={placeholder}
             disabled={disabled}
+            required={required}
             yearRange={yearRange}
             triggerId={id}
           />
