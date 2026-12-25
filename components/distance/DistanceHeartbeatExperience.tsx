@@ -386,7 +386,7 @@ export function DistanceHeartbeatExperience({
                 </span>
                 <button
                   type="button"
-                  className="icon-btn icon-btn-plain !h-8 !w-8"
+                  className="icon-btn icon-btn-plain !h-7 !w-7"
                   onClick={() => setMonth(shiftMonth(month, 1))}
                   disabled={!canGoForward}
                   aria-label="下个月"
