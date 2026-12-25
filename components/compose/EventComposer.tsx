@@ -7,8 +7,7 @@ import { SaveBar } from "@/components/compose/SaveBar";
 import { ProfilePicker, type ProfileOption } from "@/components/pickers/ProfilePicker";
 import { AssetPicker } from "@/components/pickers/AssetPicker";
 import { LocationField } from "@/components/pickers/LocationField";
-import type { LunarInitial } from "@/components/pickers/LunarDatePicker";
-import { UnifiedCalendarDatePicker } from "@/components/pickers/UnifiedCalendarDatePicker";
+import { UnifiedCalendarDatePicker, type CalendarLunarInitial } from "@/components/pickers/UnifiedCalendarDatePicker";
 import type { AssetOption } from "@/lib/view";
 import { RecurrencePicker } from "@/components/pickers/RecurrencePicker";
 import { ReminderPicker } from "@/components/pickers/ReminderPicker";
@@ -26,7 +25,7 @@ export type EventInitial = {
   location: string;
   isAllDay: boolean;
   isLunar: boolean;
-  lunarDate: LunarInitial | null;
+  lunarDate: CalendarLunarInitial | null;
   start: string;
   end: string;
   recurrenceType: string;
