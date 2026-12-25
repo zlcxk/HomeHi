@@ -313,7 +313,11 @@ export default async function TodayPage() {
           <span className="min-w-0 flex-1">
             <span className="block text-[10px] font-semibold tracking-[0.14em] text-muted uppercase">Year in memories · {yearbookTargetYear}</span>
             <span className="mt-1 block font-display text-[21px] leading-tight">{yearbookRecord ? yearbookRecord.title : `我们的 ${yearbookTargetYear}`}</span>
-            <span className="mt-1 block text-[11.5px] text-muted">{yearbookRecord ? "这一年的家庭回忆已保存，随时可以回看。" : yearbookSeasonStart ? "这一年快结束了，先预览并整理值得记住的时刻。" : "新的一年，回看去年留下的照片与家庭时刻。"}</span>
+            {!yearbookRecord ? (
+              <span className="mt-1 block text-[11.5px] text-muted">
+                {yearbookSeasonStart ? "这一年快结束了，先预览并整理值得记住的时刻。" : "新的一年，回看去年留下的照片与家庭时刻。"}
+              </span>
+            ) : null}
           </span>
           <span className="shrink-0 rounded-full bg-paper/70 px-3 py-2 text-[11px] font-semibold text-accent">{yearbookRecord ? "回看" : yearbookSeasonStart ? "预览" : "整理回忆"}<ArrowRight size={13} className="ml-1 inline" /></span>
         </Link>
