@@ -88,6 +88,7 @@ model Household {
   assets        Asset[]
   topics        Topic[]
   trips         Trip[]
+  yearbooks     Yearbook[]
 }
 
 model HouseholdMember {
@@ -723,6 +724,26 @@ model TripLink {
   trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
 
   @@index([tripId, sortOrder])
+}
+
+model Yearbook {
+  id              String   @id @default(cuid())
+  householdId     String
+  year            Int
+  title           String
+  /// 用户确认后的年度回忆快照；JSON 字符串用于跨版本保持内容稳定。
+  snapshot        String
+  snapshotVersion Int      @default(1)
+  mediaCount      Int      @default(0)
+  highlightCount  Int      @default(0)
+  savedAt         DateTime @default(now())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+
+  @@unique([householdId, year])
+  @@index([householdId, savedAt])
 }
 
 /// 登录失败限流。存在数据库里而不是进程内存，多进程和容器重启后仍然有效。

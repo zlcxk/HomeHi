@@ -7,7 +7,7 @@ import { SaveBar } from "@/components/compose/SaveBar";
 import { ProfilePicker, type ProfileOption } from "@/components/pickers/ProfilePicker";
 import { AssetPicker } from "@/components/pickers/AssetPicker";
 import { LocationField } from "@/components/pickers/LocationField";
-import { LunarDatePicker, type LunarInitial } from "@/components/pickers/LunarDatePicker";
+import { UnifiedCalendarDatePicker, type CalendarLunarInitial } from "@/components/pickers/UnifiedCalendarDatePicker";
 import type { AssetOption } from "@/lib/view";
 import { RecurrencePicker } from "@/components/pickers/RecurrencePicker";
 import { ReminderPicker } from "@/components/pickers/ReminderPicker";
@@ -25,7 +25,7 @@ export type EventInitial = {
   location: string;
   isAllDay: boolean;
   isLunar: boolean;
-  lunarDate: LunarInitial | null;
+  lunarDate: CalendarLunarInitial | null;
   start: string;
   end: string;
   recurrenceType: string;
@@ -61,8 +61,9 @@ export function EventComposer({
   const [mode, setMode] = useState<"SOLAR" | "LUNAR">(initial?.isLunar ? "LUNAR" : "SOLAR");
   const [start, setStart] = useState(initial?.start || defaultStart);
   const [end, setEnd] = useState(initial?.end || "");
-  const [lunarTime, setLunarTime] = useState(
-    initial?.start?.includes("T") ? initial.start.slice(11, 16) : "09:00",
+  const initialTimeValue = initial?.start || defaultStart;
+  const [eventTime, setEventTime] = useState(
+    initialTimeValue.includes("T") ? initialTimeValue.slice(11, 16) : "09:00",
   );
   const [visibility, setVisibility] = useState(
     initial?.visibility || (defaultVisibility === "PRIVATE" ? "PRIVATE" : "HOUSEHOLD"),
@@ -72,9 +73,11 @@ export function EventComposer({
 
   function toggleAllDay() {
     if (!allDay) {
+      setEventTime("09:00");
       setStart((value) => (value.includes("T") ? value.slice(0, 10) : value));
       setEnd((value) => (value.includes("T") ? value.slice(0, 10) : value));
     } else {
+      setEventTime("09:00");
       setStart((value) => (value.includes("T") ? value : `${value}T09:00`));
       setEnd((value) => (value.includes("T") ? value : value ? `${value}T10:00` : ""));
     }
@@ -129,48 +132,34 @@ export function EventComposer({
           </div>
 
           <div className="hairline mt-4 pt-4">
-            <div className="mb-2 flex justify-end">
-              <div
-                className="flex rounded-full border border-line bg-surface p-0.5"
-                role="group"
-                aria-label="日期历法"
-              >
-                {[
-                  { value: "SOLAR", label: "公历" },
-                  { value: "LUNAR", label: "农历" },
-                ].map((option) => {
-                  const active = mode === option.value;
-                  return (
-                    <button
-                      key={option.value}
-                      type="button"
-                      onClick={() => setMode(option.value as "SOLAR" | "LUNAR")}
-                      aria-pressed={active}
-                      className={`rounded-full px-2.5 py-1 text-[11px] transition ${
-                        active ? "bg-ink text-paper" : "text-muted hover:bg-raised"
-                      }`}
-                    >
-                      {option.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
             <input type="hidden" name="isLunar" value={mode === "LUNAR" ? "true" : "false"} />
+            <input type="hidden" name="start" value={start} />
+
+            <UnifiedCalendarDatePicker
+              mode={mode}
+              onModeChange={setMode}
+              solarValue={start}
+              onSolarChange={(date) =>
+                setStart((value) => value.includes("T") ? `${date}${value.slice(10)}` : allDay ? date : `${date}T09:00`)
+              }
+              lunarInitial={initial?.lunarDate}
+              namePrefix="lunar"
+              yearRange={[new Date().getFullYear() - 5, new Date().getFullYear() + 10]}
+            />
 
             {mode === "SOLAR" ? (
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="mt-3 grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="label" htmlFor="event-start">
-                    开始
-                  </label>
+                  <label className="label" htmlFor="event-solar-time">时间</label>
                   <input
-                    id="event-start"
-                    name="start"
-                    type={allDay ? "date" : "datetime-local"}
-                    value={start}
-                    onChange={(event) => setStart(event.target.value)}
-                    required
+                    id="event-solar-time"
+                    type="time"
+                    value={eventTime}
+                    onChange={(event) => {
+                      setEventTime(event.target.value);
+                      setStart((value) => `${value.slice(0, 10)}T${event.target.value}`);
+                    }}
+                    disabled={allDay}
                     className="field"
                   />
                 </div>
@@ -190,26 +179,20 @@ export function EventComposer({
               </div>
             ) : (
               <>
-                <input type="hidden" name="start" value={start} />
-                <LunarDatePicker
-                  namePrefix="lunar"
-                  initial={initial?.lunarDate}
-                  seedDate={start.slice(0, 10) || undefined}
-                  yearRange={[new Date().getFullYear() - 5, new Date().getFullYear() + 10]}
-                />
                 {allDay ? (
                   <input type="hidden" name="lunarTime" value="09:00" />
                 ) : (
                   <div className="mt-2.5 max-w-[160px]">
-                    <label className="label" htmlFor="event-lunar-time">
-                      时间
-                    </label>
+                    <label className="label" htmlFor="event-lunar-time">时间</label>
                     <input
                       id="event-lunar-time"
                       name="lunarTime"
                       type="time"
-                      value={lunarTime}
-                      onChange={(event) => setLunarTime(event.target.value)}
+                      value={eventTime}
+                      onChange={(event) => {
+                        setEventTime(event.target.value);
+                        setStart((value) => `${value.slice(0, 10)}T${event.target.value}`);
+                      }}
                       className="field"
                     />
                   </div>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { DateTime } from "luxon";
 import {
   ArrowRight,
+  BookHeart,
   Cake,
   CalendarDays,
   Camera,
@@ -176,6 +177,17 @@ export default async function TodayPage() {
     prisma.appSetting.findUnique({ where: { key: DEMO_SETTING_KEY } }),
   ]);
 
+  // 首页年度回忆卡片：家庭时区内 12/25—12/31 预览当年，1/1—1/7 回顾上一年。
+  const yearbookSeasonStart = dayStart.month === 12 && dayStart.day >= 25;
+  const yearbookSeasonEnd = dayStart.month === 1 && dayStart.day <= 7;
+  const yearbookTargetYear = yearbookSeasonStart ? dayStart.year : yearbookSeasonEnd ? dayStart.year - 1 : null;
+  const yearbookRecord = yearbookTargetYear
+    ? await prisma.yearbook.findUnique({
+        where: { householdId_year: { householdId: context.household.id, year: yearbookTargetYear } },
+        select: { title: true },
+      })
+    : null;
+
   const todayItems: AgendaItem[] = [];
   const upcomingItems: { key: string; title: string; at: Date; isAllDay: boolean; href: string }[] = [];
 
@@ -288,6 +300,27 @@ export default async function TodayPage() {
             管理
           </Link>
         </div>
+      ) : null}
+
+      {yearbookTargetYear ? (
+        <Link
+          href={`/yearbook?year=${yearbookTargetYear}`}
+          className="group mb-6 flex items-center gap-3.5 overflow-hidden rounded-[22px] border border-line bg-[linear-gradient(115deg,var(--accent-soft),var(--paper)_68%)] p-4 transition hover:border-line-strong sm:p-5"
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+            <BookHeart size={20} strokeWidth={1.8} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[10px] font-semibold tracking-[0.14em] text-muted uppercase">Year in memories · {yearbookTargetYear}</span>
+            <span className="mt-1 block font-display text-[21px] leading-tight">{yearbookRecord ? yearbookRecord.title : `我们的 ${yearbookTargetYear}`}</span>
+            {!yearbookRecord ? (
+              <span className="mt-1 block text-[11.5px] text-muted">
+                {yearbookSeasonStart ? "这一年快结束了，先预览并整理值得记住的时刻。" : "新的一年，回看去年留下的照片与家庭时刻。"}
+              </span>
+            ) : null}
+          </span>
+          <span className="shrink-0 rounded-full bg-paper/70 px-3 py-2 text-[11px] font-semibold text-accent">{yearbookRecord ? "回看" : yearbookSeasonStart ? "预览" : "整理回忆"}<ArrowRight size={13} className="ml-1 inline" /></span>
+        </Link>
       ) : null}
 
       <div className="today-layout grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
