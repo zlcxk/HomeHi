@@ -30,10 +30,10 @@ CREATE TABLE "DistanceHeartbeat" (
   "lastMeasuredAt" DATETIME NOT NULL,
   "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   "updatedAt" DATETIME NOT NULL,
-  CONSTRAINT "DistanceHeartbeat_memberA_fkey"
+  CONSTRAINT "DistanceHeartbeat_householdId_userAId_fkey"
     FOREIGN KEY ("householdId", "userAId") REFERENCES "HouseholdMember" ("householdId", "userId")
     ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT "DistanceHeartbeat_memberB_fkey"
+  CONSTRAINT "DistanceHeartbeat_householdId_userBId_fkey"
     FOREIGN KEY ("householdId", "userBId") REFERENCES "HouseholdMember" ("householdId", "userId")
     ON DELETE CASCADE ON UPDATE CASCADE
 );
