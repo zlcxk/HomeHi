@@ -107,7 +107,7 @@ export function YearbookExperience({
     touchStart.current = { x: touch.clientX, y: touch.clientY };
   }
 
-  function handleTouchEnd(event: React.TouchEvent<HTMLElement>) {
+  function handleTouchEnd(event: ReactTouchEvent<HTMLElement>) {
     const start = touchStart.current;
     touchStart.current = null;
     if (!start) return;
