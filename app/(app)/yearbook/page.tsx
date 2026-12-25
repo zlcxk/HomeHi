@@ -1,0 +1,127 @@
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, BookHeart } from "lucide-react";
+import { DateTime } from "luxon";
+import { requireContext } from "@/lib/auth";
+import { prisma } from "@/lib/db";
+import { PageHeader } from "@/components/PageHeader";
+import { YearbookExperience } from "@/components/yearbook/YearbookExperience";
+import { buildYearbookDraft } from "@/lib/yearbook-data";
+import type { YearbookSnapshot } from "@/lib/yearbook-curation";
+
+export default async function YearbookPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ year?: string }>;
+}) {
+  const context = await requireContext();
+  const timezone = context.household.timezone;
+  const currentYear = DateTime.now().setZone(timezone).year;
+  const params = await searchParams;
+  const requestedYear = Number(params.year);
+  const year =
+    Number.isInteger(requestedYear) && requestedYear >= 2000 && requestedYear <= currentYear
+      ? requestedYear
+      : currentYear;
+
+  const savedRecord = await prisma.yearbook.findUnique({
+    where: {
+      householdId_year: {
+        householdId: context.household.id,
+        year,
+      },
+    },
+    select: {
+      title: true,
+      snapshot: true,
+      snapshotVersion: true,
+      savedAt: true,
+    },
+  });
+
+  let snapshot: YearbookSnapshot;
+  if (savedRecord) {
+    try {
+      const parsed = JSON.parse(savedRecord.snapshot) as YearbookSnapshot;
+      if (parsed.version !== 1 || parsed.year !== year) throw new Error("Unsupported yearbook snapshot");
+      snapshot = parsed;
+    } catch {
+      snapshot = await buildYearbookDraft(
+        { userId: context.user.id, householdId: context.household.id },
+        year,
+        timezone,
+      );
+    }
+  } else {
+    snapshot = await buildYearbookDraft(
+      { userId: context.user.id, householdId: context.household.id },
+      year,
+      timezone,
+    );
+  }
+
+  const saved = Boolean(savedRecord);
+  const previousYear = year - 1;
+  const nextYear = year + 1;
+
+  return (
+    <div className="page-yearbook space-y-5">
+      <PageHeader
+        title="年度回忆"
+        eyebrow="A year in memories"
+        description={
+          saved
+            ? "这是一份已确认保存的家庭年度档案。"
+            : year === currentYear
+              ? "系统根据现有家庭记录自动精选。先浏览、调整，再决定是否保存。"
+              : "系统根据这一年的家庭记录自动精选。先浏览、调整，再决定是否保存。"
+        }
+        action={
+          <div className="flex items-center gap-1.5">
+            <Link
+              href={`/yearbook?year=${previousYear}`}
+              className="icon-btn icon-btn-plain"
+              aria-label={`${previousYear}年`}
+            >
+              <ArrowLeft size={16} />
+            </Link>
+            {year < currentYear ? (
+              <Link
+                href={`/yearbook?year=${nextYear}`}
+                className="icon-btn icon-btn-plain"
+                aria-label={`${nextYear}年`}
+              >
+                <ArrowRight size={16} />
+              </Link>
+            ) : null}
+          </div>
+        }
+      />
+
+      {savedRecord ? (
+        <div className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-[11px] text-muted">
+          <BookHeart size={14} className="shrink-0 text-accent" />
+          <span>
+            {savedRecord.title} · {savedRecord.snapshotVersion === 1 ? "固定版本" : "历史版本"}
+          </span>
+          <span className="ml-auto shrink-0 tabular-nums">
+            {DateTime.fromJSDate(savedRecord.savedAt).setZone(timezone).toFormat("yyyy年M月d日")}
+          </span>
+        </div>
+      ) : null}
+
+      <YearbookExperience
+        initialSnapshot={snapshot}
+        saved={saved}
+        savedAt={savedRecord?.savedAt.toISOString() ?? null}
+        householdName={context.household.name}
+      />
+
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-[11px] text-muted">
+        <Link href="/photos" className="transition hover:text-ink">
+          返回照片
+        </Link>
+        <span>只读取当前家庭可见的记录 · 不使用 AI 生成内容</span>
+      </div>
+    </div>
+  );
+}
