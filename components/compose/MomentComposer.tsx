@@ -10,7 +10,6 @@ import { ProfilePicker, type ProfileOption } from "@/components/pickers/ProfileP
 import { LocationField } from "@/components/pickers/LocationField";
 import { TagPicker } from "@/components/pickers/TagPicker";
 import { VisibilityControl } from "@/components/pickers/VisibilityControl";
-import { DateTimePickerField } from "@/components/pickers/DatePickerField";
 import { SubmitButton } from "@/components/SubmitButton";
 import { FormMessage } from "@/components/FormMessage";
 import type { ActionState } from "@/lib/validation";
@@ -73,11 +72,13 @@ export function MomentComposer({
               <label className="label" htmlFor="moment-occurred">
                 发生时间
               </label>
-              <DateTimePickerField
+              <input
                 id="moment-occurred"
                 name="occurredAt"
+                type="datetime-local"
                 defaultValue={defaultOccurredAt}
                 required
+                className="field"
               />
             </div>
             <LocationField suggestions={locations} />
