@@ -118,7 +118,11 @@ export default async function YearbookPage({
           key={year}
           initialSnapshot={snapshot}
           saved={saved}
-          savedAt={savedRecord?.savedAt.toISOString() ?? null}
+          savedAt={
+            savedRecord
+              ? DateTime.fromJSDate(savedRecord.savedAt).setZone(timezone).toFormat("yyyy年M月d日 HH:mm")
+              : null
+          }
           householdName={context.household.name}
         />
       ) : null}
