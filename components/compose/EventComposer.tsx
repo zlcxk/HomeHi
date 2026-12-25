@@ -190,7 +190,10 @@ export function EventComposer({
                       name="lunarTime"
                       type="time"
                       value={eventTime}
-                      onChange={(event) => setEventTime(event.target.value)}
+                      onChange={(event) => {
+                        setEventTime(event.target.value);
+                        setStart((value) => `${value.slice(0, 10)}T${event.target.value}`);
+                      }}
                       className="field"
                     />
                   </div>
