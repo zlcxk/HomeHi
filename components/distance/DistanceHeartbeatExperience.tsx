@@ -42,6 +42,7 @@ function pairKey(a: string, b: string) {
 
 function formatDistance(meters: number | null | undefined) {
   if (meters === null || meters === undefined || !Number.isFinite(meters)) return "—";
+  if (meters > 0 && meters < 1) return "不足 1 米";
   if (meters < 1000) return `${Math.round(meters)} 米`;
   const km = meters / 1000;
   return `${km.toFixed(km >= 100 ? 0 : 1)} 公里`;
@@ -121,6 +122,7 @@ export function DistanceHeartbeatExperience({
   const [enabled, setEnabled] = useState(currentUserEnabled);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
+  const [successNotice, setSuccessNotice] = useState("");
   const [month, setMonth] = useState(currentMonth);
   const [selectedPairKey, setSelectedPairKey] = useState("");
 
@@ -210,22 +212,27 @@ export function DistanceHeartbeatExperience({
             error?: string;
           };
           if (response.status === 422) {
+            setSuccessNotice("");
             setNotice(payload.error || "定位精度不足，未记录本次距离。");
             return;
           }
           if (!response.ok) {
+            setSuccessNotice("");
             setNotice(payload.error || "位置记录失败，请稍后重试。");
             return;
           }
           if (payload.saved) {
-            setNotice("距离心跳已更新。");
+            setNotice("");
+            setSuccessNotice("距离心跳已更新。");
             router.refresh();
           }
         } catch {
+          setSuccessNotice("");
           setNotice("暂时无法提交位置，请检查网络后重试。");
         }
       },
       (error) => {
+        setSuccessNotice("");
         const message =
           error.code === error.PERMISSION_DENIED
             ? "你尚未允许 HomeHi 使用位置。可在浏览器设置中授权后重试。"
@@ -237,6 +244,12 @@ export function DistanceHeartbeatExperience({
       { enableHighAccuracy: true, maximumAge: 60_000, timeout: 15_000 },
     );
   }, [enabled, router]);
+
+  useEffect(() => {
+    if (!successNotice) return;
+    const timeout = window.setTimeout(() => setSuccessNotice(""), 2200);
+    return () => window.clearTimeout(timeout);
+  }, [successNotice]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -255,6 +268,7 @@ export function DistanceHeartbeatExperience({
   async function updateSharing(next: boolean) {
     setSaving(true);
     setNotice("");
+    setSuccessNotice("");
     try {
       const response = await fetch("/api/distance", {
         method: "PATCH",
@@ -264,9 +278,10 @@ export function DistanceHeartbeatExperience({
       const payload = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) throw new Error(payload.error || "更新共享设置失败");
       setEnabled(next);
-      setNotice(next ? "已开启位置共享。" : "已暂停位置共享。");
+      setSuccessNotice(next ? "已开启位置共享。" : "已暂停位置共享。");
       router.refresh();
     } catch (error) {
+      setSuccessNotice("");
       setNotice(error instanceof Error ? error.message : "更新共享设置失败");
     } finally {
       setSaving(false);
@@ -299,9 +314,17 @@ export function DistanceHeartbeatExperience({
       />
 
       {notice ? (
-        <p role="status" className="rounded-xl border border-line bg-surface px-4 py-2.5 text-[12px] text-muted">
+        <p role="alert" className="rounded-xl border border-line bg-surface px-4 py-2.5 text-[12px] text-muted">
           {notice}
         </p>
+      ) : null}
+      {successNotice ? (
+        <div
+          role="status"
+          className="pointer-events-none fixed left-1/2 top-4 z-[80] -translate-x-1/2 whitespace-nowrap rounded-full border border-line bg-surface/95 px-4 py-2.5 text-[12px] font-medium text-ink shadow-card backdrop-blur"
+        >
+          {successNotice}
+        </div>
       ) : null}
 
       {pairs.length > 0 && selectedPair ? (
@@ -349,10 +372,7 @@ export function DistanceHeartbeatExperience({
 
           <section className="flex items-end justify-between gap-4 rounded-[24px] border border-line bg-surface px-5 py-4 shadow-card sm:px-6">
             <div className="min-w-0">
-              <p className="truncate text-[12px] text-muted">
-                {selectedPair.memberA.name} · {selectedPair.memberB.name}
-              </p>
-              <p className="mt-2 text-[11px] text-faint">本月平均距离</p>
+              <p className="text-[11px] text-faint">本月平均距离</p>
               <p className="mt-1 font-display text-[32px] leading-none tracking-tight text-ink sm:text-[36px]">
                 {formatDistance(averageDistance)}
               </p>
@@ -397,6 +417,11 @@ export function DistanceHeartbeatExperience({
               {monthRecords.length > 0 ? (
                 <svg viewBox="0 0 760 232" role="img" aria-label={monthLabel(month) + "每日平均直线距离"} className="block h-auto w-full overflow-visible">
                   <defs>
+                    <radialGradient id="heartbeat-halo">
+                      <stop offset="0%" stopColor="#e87953" stopOpacity="0.2" />
+                      <stop offset="65%" stopColor="#e87953" stopOpacity="0.07" />
+                      <stop offset="100%" stopColor="#e87953" stopOpacity="0" />
+                    </radialGradient>
                     <linearGradient id="heartbeat-area" x1="0" x2="0" y1="0" y2="1">
                       <stop offset="0%" stopColor="#e87953" stopOpacity="0.24" />
                       <stop offset="85%" stopColor="#e87953" stopOpacity="0.01" />
@@ -414,25 +439,70 @@ export function DistanceHeartbeatExperience({
                   {[46, 90, 134, 178].map((y) => (
                     <path key={y} d={"M 30 " + y + " C 190 " + (y - 4) + ", 420 " + (y + 4) + ", 730 " + y} fill="none" stroke="currentColor" strokeOpacity="0.07" strokeDasharray="3 8" />
                   ))}
-                  {segments.map((segment, index) => {
-                    const line = smoothPath(segment);
-                    const area = line + " L " + segment[segment.length - 1].x + " 178 L " + segment[0].x + " 178 Z";
-                    return (
-                      <g key={index}>
-                        <path d={area} fill="url(#heartbeat-area)" />
-                        <path d={line} fill="none" stroke="url(#heartbeat-line)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-                        {segment.map((point) => (
-                          <g key={point.day}>
-                            <circle cx={point.x} cy={point.y} r="8" fill="#e87953" opacity="0.1" filter="url(#heartbeat-glow)" />
-                            <circle cx={point.x} cy={point.y} r="4.5" fill="#fffaf3" stroke="#dd7653" strokeWidth="2.5" />
-                            <title>
-                              {month + "-" + String(point.day).padStart(2, "0") + " · 日均 " + formatDistance(point.value)}
-                            </title>
-                          </g>
-                        ))}
-                      </g>
-                    );
-                  })}
+                  {monthRecords.length === 1 && segments[0]?.[0] ? (
+                    (() => {
+                      const point = segments[0][0];
+                      const dateLabel = month + "-" + String(point.day).padStart(2, "0");
+                      return (
+                        <g>
+                          <path
+                            d={"M " + point.x + " " + (point.y + 18) + " L " + point.x + " 178"}
+                            fill="none"
+                            stroke="#df8968"
+                            strokeOpacity="0.32"
+                            strokeWidth="1.5"
+                            strokeDasharray="3 6"
+                          />
+                          <circle cx={point.x} cy={point.y} r="34" fill="url(#heartbeat-halo)" />
+                          <circle cx={point.x} cy={point.y} r="18" fill="#e87953" opacity="0.08" />
+                          <circle cx={point.x} cy={point.y} r="8" fill="#e87953" opacity="0.16" filter="url(#heartbeat-glow)" />
+                          <circle cx={point.x} cy={point.y} r="5" fill="#fffaf3" stroke="#dd7653" strokeWidth="2.5" />
+                          <text
+                            x={point.x}
+                            y={Math.max(24, point.y - 27)}
+                            textAnchor="middle"
+                            fill="currentColor"
+                            fillOpacity="0.82"
+                            fontSize="13"
+                            fontWeight="600"
+                          >
+                            {formatDistance(point.value)}
+                          </text>
+                          <text
+                            x={point.x}
+                            y={Math.max(39, point.y - 11)}
+                            textAnchor="middle"
+                            fill="currentColor"
+                            fillOpacity="0.48"
+                            fontSize="9"
+                          >
+                            {dateLabel}
+                          </text>
+                          <title>{dateLabel + " · 日均 " + formatDistance(point.value)}</title>
+                        </g>
+                      );
+                    })()
+                  ) : (
+                    segments.map((segment, index) => {
+                      const line = smoothPath(segment);
+                      const area = line + " L " + segment[segment.length - 1].x + " 178 L " + segment[0].x + " 178 Z";
+                      return (
+                        <g key={index}>
+                          <path d={area} fill="url(#heartbeat-area)" />
+                          <path d={line} fill="none" stroke="url(#heartbeat-line)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+                          {segment.map((point) => (
+                            <g key={point.day}>
+                              <circle cx={point.x} cy={point.y} r="8" fill="#e87953" opacity="0.1" filter="url(#heartbeat-glow)" />
+                              <circle cx={point.x} cy={point.y} r="4.5" fill="#fffaf3" stroke="#dd7653" strokeWidth="2.5" />
+                              <title>
+                                {month + "-" + String(point.day).padStart(2, "0") + " · 日均 " + formatDistance(point.value)}
+                              </title>
+                            </g>
+                          ))}
+                        </g>
+                      );
+                    })
+                  )}
                   {[1, 7, 14, 21, totalDays].map((day) => {
                     const x = 38 + ((day - 1) / Math.max(1, totalDays - 1)) * 684;
                     return (
