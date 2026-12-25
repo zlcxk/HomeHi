@@ -91,11 +91,14 @@ export function UnifiedCalendarDatePicker({
     year: selectedSolar?.year ?? today.getFullYear(),
     month: selectedSolar?.month ?? today.getMonth() + 1,
   }));
+  const initialLunarMonth = lunarInitial
+    ? (lunarInitial.leap ? -Math.abs(lunarInitial.month) : Math.abs(lunarInitial.month))
+    : 1;
   const [lunarYear, setLunarYear] = useState(lunarInitial?.year ?? currentYear);
-  const [lunarMonth, setLunarMonth] = useState(
-    lunarInitial ? (lunarInitial.leap ? -Math.abs(lunarInitial.month) : Math.abs(lunarInitial.month)) : 1,
-  );
+  const [lunarMonth, setLunarMonth] = useState(initialLunarMonth);
   const [lunarDay, setLunarDay] = useState(lunarInitial?.day ?? 1);
+  const [lunarViewYear, setLunarViewYear] = useState(lunarInitial?.year ?? currentYear);
+  const [lunarViewMonth, setLunarViewMonth] = useState(initialLunarMonth);
   const [lunarMonths, setLunarMonths] = useState<LunarMonthOption[]>([]);
   const [lunarApi, setLunarApi] = useState<typeof import("lunar-typescript") | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -124,6 +127,8 @@ export function UnifiedCalendarDatePicker({
         setLunarYear(lunar.getYear());
         setLunarMonth(lunar.getMonth());
         setLunarDay(lunar.getDay());
+        setLunarViewYear(lunar.getYear());
+        setLunarViewMonth(lunar.getMonth());
       }
     } else if (mode === "LUNAR" && !lunarInitial) {
       const date = parseDate(solarValue);
@@ -140,39 +145,40 @@ export function UnifiedCalendarDatePicker({
   useEffect(() => {
     if (!lunarApi) return;
     try {
-      const months = lunarApi.LunarYear.fromYear(lunarYear).getMonthsInYear().map((item) => ({
+      const months = lunarApi.LunarYear.fromYear(lunarViewYear).getMonthsInYear().map((item) => ({
         value: item.getMonth(),
         label: `${item.isLeap() ? "闰" : ""}${MONTH_NAMES[Math.abs(item.getMonth()) - 1]}`,
         days: item.getDayCount(),
       }));
       if (months.length === 0) throw new Error("No lunar months");
       setLunarMonths(months);
-      const selected = months.find((item) => item.value === lunarMonth)
-        ?? months.find((item) => item.value === Math.abs(lunarMonth))
+      const visibleMonth = months.find((item) => item.value === lunarViewMonth)
+        ?? months.find((item) => item.value === Math.abs(lunarViewMonth))
         ?? months[0];
-      if (selected.value !== lunarMonth) setLunarMonth(selected.value);
-      if (lunarDay > selected.days) setLunarDay(selected.days);
+      if (visibleMonth.value !== lunarViewMonth) setLunarViewMonth(visibleMonth.value);
     } catch {
       setLoadError(true);
       setLunarMonths([]);
     }
-  }, [lunarApi, lunarYear, lunarMonth, lunarDay]);
+  }, [lunarApi, lunarViewYear, lunarViewMonth]);
 
   useEffect(() => {
     if (mode !== "SOLAR" || !selectedSolar) return;
     setSolarView({ year: selectedSolar.year, month: selectedSolar.month });
   }, [mode, selectedSolar?.year, selectedSolar?.month, selectedSolar?.day]);
 
-  const lunarMonthOption = lunarMonths.find((item) => item.value === lunarMonth);
+  const lunarMonthOption = lunarMonths.find((item) => item.value === lunarViewMonth);
   const lunarPreview = useMemo<SolarYmd | null>(() => {
-    if (!lunarApi || mode !== "LUNAR" || !lunarMonthOption || lunarDay > lunarMonthOption.days) return null;
+    if (!lunarApi || mode !== "LUNAR") return null;
     try {
+      const selectedMonthInfo = lunarApi.LunarYear.fromYear(lunarYear).getMonth(lunarMonth);
+      if (!selectedMonthInfo || lunarDay > selectedMonthInfo.getDayCount()) return null;
       const solar = lunarApi.Lunar.fromYmd(lunarYear, lunarMonth, lunarDay).getSolar();
       return { year: solar.getYear(), month: solar.getMonth(), day: solar.getDay() };
     } catch {
       return null;
     }
-  }, [lunarApi, mode, lunarYear, lunarMonth, lunarDay, lunarMonthOption]);
+  }, [lunarApi, mode, lunarYear, lunarMonth, lunarDay]);
 
   const solarLunarLabel = useMemo(() => {
     if (!lunarApi || mode !== "SOLAR" || !selectedSolar) return "";
@@ -190,12 +196,12 @@ export function UnifiedCalendarDatePicker({
     }
     if (!lunarApi || !lunarMonthOption) return 0;
     try {
-      const firstSolar = lunarApi.Lunar.fromYmd(lunarYear, lunarMonth, 1).getSolar();
+      const firstSolar = lunarApi.Lunar.fromYmd(lunarViewYear, lunarViewMonth, 1).getSolar();
       return weekdayOf({ year: firstSolar.getYear(), month: firstSolar.getMonth(), day: firstSolar.getDay() });
     } catch {
       return 0;
     }
-  }, [mode, solarView.year, solarView.month, lunarApi, lunarMonth, lunarYear, lunarMonthOption]);
+  }, [mode, solarView.year, solarView.month, lunarApi, lunarViewMonth, lunarViewYear, lunarMonthOption]);
 
   const dayCount = mode === "SOLAR"
     ? solarMonthDays(solarView.year, solarView.month)
@@ -219,9 +225,11 @@ export function UnifiedCalendarDatePicker({
 
   function selectLunarDay(day: number) {
     if (!lunarApi || !lunarMonthOption || day > lunarMonthOption.days) return;
+    setLunarYear(lunarViewYear);
+    setLunarMonth(lunarViewMonth);
     setLunarDay(day);
     try {
-      const solar = lunarApi.Lunar.fromYmd(lunarYear, lunarMonth, day).getSolar();
+      const solar = lunarApi.Lunar.fromYmd(lunarViewYear, lunarViewMonth, day).getSolar();
       onSolarChange(dateString({ year: solar.getYear(), month: solar.getMonth(), day: solar.getDay() }));
     } catch {
       setLoadError(true);
@@ -229,15 +237,8 @@ export function UnifiedCalendarDatePicker({
   }
 
   function changeLunarMonth(value: number) {
-    const option = lunarMonths.find((item) => item.value === value);
-    if (!option) return;
-    setLunarMonth(value);
-    if (lunarDay > option.days) setLunarDay(option.days);
-    if (lunarApi) {
-      const day = Math.min(lunarDay, option.days);
-      const solar = lunarApi.Lunar.fromYmd(lunarYear, value, day).getSolar();
-      onSolarChange(dateString({ year: solar.getYear(), month: solar.getMonth(), day: solar.getDay() }));
-    }
+    if (!lunarMonths.some((item) => item.value === value)) return;
+    setLunarViewMonth(value);
   }
 
   function moveMonth(direction: -1 | 1) {
@@ -246,23 +247,19 @@ export function UnifiedCalendarDatePicker({
       setSolarView({ year: next.getUTCFullYear(), month: next.getUTCMonth() + 1 });
       return;
     }
-    const index = lunarMonths.findIndex((item) => item.value === lunarMonth);
+    const index = lunarMonths.findIndex((item) => item.value === lunarViewMonth);
     const nextIndex = index + direction;
     if (nextIndex >= 0 && nextIndex < lunarMonths.length) {
       changeLunarMonth(lunarMonths[nextIndex].value);
       return;
     }
-    const nextYear = lunarYear + direction;
+    const nextYear = lunarViewYear + direction;
     try {
       const targetMonths = lunarApi?.LunarYear.fromYear(nextYear).getMonthsInYear() ?? [];
       const target = direction > 0 ? targetMonths[0] : targetMonths[targetMonths.length - 1];
       if (!target) return;
-      setLunarYear(nextYear);
-      setLunarMonth(target.getMonth());
-      const day = Math.min(lunarDay, target.getDayCount());
-      setLunarDay(day);
-      const solar = lunarApi?.Lunar.fromYmd(nextYear, target.getMonth(), day).getSolar();
-      if (solar) onSolarChange(dateString({ year: solar.getYear(), month: solar.getMonth(), day: solar.getDay() }));
+      setLunarViewYear(nextYear);
+      setLunarViewMonth(target.getMonth());
     } catch {
       setLoadError(true);
     }
@@ -272,35 +269,25 @@ export function UnifiedCalendarDatePicker({
     const nextYear = Number(event.target.value);
     if (mode === "SOLAR") {
       setSolarView((current) => ({ ...current, year: nextYear }));
-      const day = Math.min(selectedSolar?.day ?? 1, solarMonthDays(nextYear, solarView.month));
-      onSolarChange(dateString({ year: nextYear, month: solarView.month, day }));
       return;
     }
     const targetMonths = lunarApi?.LunarYear.fromYear(nextYear).getMonthsInYear() ?? [];
-    const target = targetMonths.find((item) => item.getMonth() === lunarMonth)
-      ?? targetMonths.find((item) => Math.abs(item.getMonth()) === Math.abs(lunarMonth))
+    const target = targetMonths.find((item) => item.getMonth() === lunarViewMonth)
+      ?? targetMonths.find((item) => Math.abs(item.getMonth()) === Math.abs(lunarViewMonth))
       ?? targetMonths[0];
     if (!target) return;
-    const day = Math.min(lunarDay, target.getDayCount());
-    setLunarYear(nextYear);
-    setLunarMonth(target.getMonth());
-    setLunarDay(day);
-    const solar = lunarApi?.Lunar.fromYmd(nextYear, target.getMonth(), day).getSolar();
-    if (solar) onSolarChange(dateString({ year: solar.getYear(), month: solar.getMonth(), day: solar.getDay() }));
+    setLunarViewYear(nextYear);
+    setLunarViewMonth(target.getMonth());
   }
 
   function chooseSolarMonth(event: ChangeEvent<HTMLSelectElement>) {
     const nextMonth = Number(event.target.value);
-    const day = Math.min(selectedSolar?.day ?? 1, solarMonthDays(solarView.year, nextMonth));
     setSolarView((current) => ({ ...current, month: nextMonth }));
-    onSolarChange(dateString({ year: solarView.year, month: nextMonth, day }));
   }
 
-  const viewYear = mode === "SOLAR" ? solarView.year : lunarYear;
-  const viewMonthLabel = mode === "SOLAR"
-    ? `${solarView.year}年${solarView.month}月`
-    : `${lunarYear}年${lunarMonthOption?.label ?? monthName(lunarMonth)}`;
+  const viewYear = mode === "SOLAR" ? solarView.year : lunarViewYear;
   const selectedLunarDay = mode === "LUNAR" && lunarPreview
+    && lunarYear === lunarViewYear && lunarMonth === lunarViewMonth
     ? lunarDay
     : null;
 
