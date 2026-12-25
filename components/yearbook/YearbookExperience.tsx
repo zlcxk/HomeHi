@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
-import type { ReactNode } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
+import type { ReactNode, TouchEvent as ReactTouchEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -56,6 +56,7 @@ export function YearbookExperience({
   const [slideIndex, setSlideIndex] = useState(0);
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   const snapshot = useMemo(
     () => finalizeYearbookSnapshot(initialSnapshot, selectedMediaIds, title),
@@ -101,6 +102,24 @@ export function YearbookExperience({
     setSlideIndex(Math.max(0, Math.min(slides.length - 1, displayIndex + direction)));
   }
 
+  function handleTouchStart(event: ReactTouchEvent<HTMLElement>) {
+    const touch = event.changedTouches[0];
+    touchStart.current = { x: touch.clientX, y: touch.clientY };
+  }
+
+  function handleTouchEnd(event: ReactTouchEvent<HTMLElement>) {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start) return;
+
+    const touch = event.changedTouches[0];
+    const deltaX = touch.clientX - start.x;
+    const deltaY = touch.clientY - start.y;
+    if (Math.abs(deltaX) < 52 || Math.abs(deltaX) <= Math.abs(deltaY) * 1.25) return;
+
+    moveSlide(deltaX < 0 ? 1 : -1);
+  }
+
   function toggleMedia(id: string) {
     setSelectedMediaIds((current) =>
       current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
@@ -143,7 +162,12 @@ export function YearbookExperience({
 
   return (
     <div className="yearbook-experience space-y-7">
-      <section className="relative isolate overflow-hidden rounded-[28px] bg-ink text-white shadow-sm">
+      <section
+        className="relative isolate touch-pan-y overflow-hidden rounded-[28px] bg-ink text-white shadow-sm"
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={() => { touchStart.current = null; }}
+      >
         {activeMedia && activeMediaUrl ? (
           <img
             key={activeMedia.id}
@@ -238,27 +262,36 @@ export function YearbookExperience({
             ) : null}
           </div>
 
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-3 pt-1" role="group" aria-label="年度回忆翻页">
             <button
               type="button"
               onClick={() => moveSlide(-1)}
               disabled={displayIndex === 0}
-              className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/30 bg-black/20 px-4 text-[12px] text-white transition hover:bg-white/15 disabled:opacity-35"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/25 bg-black/20 text-white/90 shadow-sm backdrop-blur-md transition hover:border-white/45 hover:bg-white/15 active:scale-95 disabled:cursor-default disabled:opacity-20"
               aria-label="上一页"
+              title="上一页"
             >
-              <ArrowLeft size={15} /> 上一页
+              <ArrowLeft size={16} strokeWidth={1.8} />
             </button>
-            <span className="text-[11px] tabular-nums text-white/70">
-              {displayIndex + 1} / {slides.length}
+            <span
+              className="min-w-[3.5rem] select-none text-center text-[9px] font-medium tracking-[0.18em] text-white/50 tabular-nums"
+              role="status"
+              aria-live="polite"
+              aria-label={`第 ${displayIndex + 1} 页，共 ${slides.length} 页`}
+            >
+              <span className="text-white/85">{String(displayIndex + 1).padStart(2, "0")}</span>
+              <span className="mx-1 text-white/35">/</span>
+              {String(slides.length).padStart(2, "0")}
             </span>
             <button
               type="button"
               onClick={() => moveSlide(1)}
               disabled={displayIndex === slides.length - 1}
-              className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/30 bg-white px-4 text-[12px] font-semibold text-stone-900 transition hover:bg-white/90 disabled:opacity-35"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/25 bg-black/20 text-white/90 shadow-sm backdrop-blur-md transition hover:border-white/45 hover:bg-white/15 active:scale-95 disabled:cursor-default disabled:opacity-20"
               aria-label="下一页"
+              title="下一页"
             >
-              下一页 <ArrowRight size={15} />
+              <ArrowRight size={16} strokeWidth={1.8} />
             </button>
           </div>
         </div>
