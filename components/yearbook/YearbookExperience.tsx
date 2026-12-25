@@ -276,7 +276,12 @@ export function YearbookExperience({
             <span className="text-[11px] text-muted">{snapshot.counts.activeMonths} 个月有记录</span>
           </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
-            {snapshot.months.map((month) => (
+            {snapshot.months.map((month) => {
+
+              const monthCover = month.mediaIds
+                .map((id) => mediaById.get(id))
+                .find((item) => Boolean(item?.thumbUrl));
+              return (
               <button
                 key={month.month}
                 type="button"
@@ -286,9 +291,9 @@ export function YearbookExperience({
                 }}
                 className="group overflow-hidden rounded-2xl border border-line bg-surface text-left transition hover:-translate-y-0.5 hover:border-line-strong hover:shadow-sm"
               >
-                {month.mediaIds[0] && mediaById.get(month.mediaIds[0])?.thumbUrl ? (
+                {monthCover?.thumbUrl ? (
                   <img
-                    src={mediaById.get(month.mediaIds[0])!.thumbUrl!}
+                    src={monthCover.thumbUrl}
                     alt=""
                     loading="lazy"
                     className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.025]"
@@ -305,7 +310,9 @@ export function YearbookExperience({
                   </p>
                 </div>
               </button>
-            ))}
+
+              );
+            })}
           </div>
         </section>
       ) : null}
