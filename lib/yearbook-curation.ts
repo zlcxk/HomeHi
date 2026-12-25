@@ -381,6 +381,10 @@ export function finalizeYearbookSnapshot(
     snapshot.coverMediaId && mediaIds.has(snapshot.coverMediaId)
       ? snapshot.coverMediaId
       : media.find((item) => item.thumbUrl)?.id ?? media[0]?.id ?? null;
+  const activeMonths = new Set([
+    ...media.map((item) => item.month),
+    ...highlights.map((item) => Number(item.date.slice(5, 7))),
+  ]).size;
   return {
     ...snapshot,
     title: title.trim().slice(0, 64) || snapshot.title,
@@ -389,5 +393,6 @@ export function finalizeYearbookSnapshot(
     months,
     highlights,
     profiles,
+    counts: { ...snapshot.counts, activeMonths },
   };
 }
