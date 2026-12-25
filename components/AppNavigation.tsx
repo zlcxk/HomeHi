@@ -12,7 +12,6 @@ import {
   ChevronRight,
   Compass,
   Images,
-  HeartPulse,
   ListTodo,
   MessagesSquare,
   PenLine,
@@ -57,7 +56,6 @@ const sideGroups = [
     items: [
       { href: "/topics", label: "家庭议题", icon: MessagesSquare },
       { href: "/profiles", label: "成员与好友", icon: Users },
-      { href: "/distance", label: "距离心跳", icon: HeartPulse },
       { href: "/assets", label: "物品与资产", icon: Boxes },
     ],
   },
@@ -269,7 +267,6 @@ export function AppNavigation({
                   { href: "/profiles", label: "成员", icon: Users },
                   { href: "/assets", label: "物品", icon: Boxes },
                   { href: "/travel", label: "旅行", icon: Compass },
-                  { href: "/distance", label: "距离心跳", icon: HeartPulse },
                 ].map((item) => {
                   const Icon = item.icon;
                   return (

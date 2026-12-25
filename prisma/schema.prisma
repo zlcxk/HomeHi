@@ -100,9 +100,6 @@ model HouseholdMember {
 
   household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  locationConsent LocationConsent?
-  distanceHeartbeatsAsA DistanceHeartbeat[] @relation("DistanceHeartbeatMemberA")
-  distanceHeartbeatsAsB DistanceHeartbeat[] @relation("DistanceHeartbeatMemberB")
 
   @@unique([householdId, userId])
   @@index([householdId])
@@ -775,46 +772,4 @@ model AuditLog {
 
   @@index([householdId, createdAt])
   @@index([createdAt])
-}
-
-
-model LocationConsent {
-  householdId       String
-  userId            String
-  enabled           Boolean   @default(false)
-  latitude          Float?
-  longitude         Float?
-  accuracyMeters    Float?
-  locationUpdatedAt DateTime?
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
-
-  member HouseholdMember @relation(fields: [householdId, userId], references: [householdId, userId], onDelete: Cascade)
-
-  @@id([householdId, userId])
-  @@index([householdId, enabled])
-}
-
-model DistanceHeartbeat {
-  id                  String   @id @default(cuid())
-  householdId         String
-  userAId             String
-  userBId             String
-  dayKey              String // Household-local YYYY-MM-DD
-  sampleCount         Int      @default(0)
-  totalDistanceMeters Float    @default(0)
-  minDistanceMeters   Float
-  maxDistanceMeters   Float
-  lastDistanceMeters  Float
-  lastMeasuredAt      DateTime
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
-
-  memberA HouseholdMember @relation("DistanceHeartbeatMemberA", fields: [householdId, userAId], references: [householdId, userId], onDelete: Cascade)
-  memberB HouseholdMember @relation("DistanceHeartbeatMemberB", fields: [householdId, userBId], references: [householdId, userId], onDelete: Cascade)
-
-  @@unique([householdId, userAId, userBId, dayKey])
-  @@index([householdId, dayKey])
-  @@index([userAId, dayKey])
-  @@index([userBId, dayKey])
 }
