@@ -73,10 +73,11 @@ export function YearbookExperience({
     currentSlide.kind === "month"
       ? snapshot.months.find((item) => item.month === currentSlide.month)
       : null;
-  const activeMedia =
+  const activeMediaCandidate =
     currentSlide.kind === "month"
-      ? activeMonth?.mediaIds.map((id) => mediaById.get(id)).find(Boolean) ?? null
+      ? activeMonth?.mediaIds.map((id) => mediaById.get(id)).find((item) => Boolean(item?.thumbUrl)) ?? null
       : mediaById.get(snapshot.coverMediaId ?? "") ?? null;
+  const activeMedia = activeMediaCandidate?.thumbUrl ? activeMediaCandidate : null;
   const canSave =
     snapshot.media.length > 0 ||
     snapshot.highlights.length > 0 ||
@@ -193,8 +194,11 @@ export function YearbookExperience({
             ) : null}
             {currentSlide.kind === "month" && activeMonth?.mediaIds.length ? (
               <div className="mt-5 flex gap-2">
-                {activeMonth.mediaIds.slice(1, 4).map((id) => {
-                  const item = mediaById.get(id);
+                {activeMonth.mediaIds
+                  .slice(1, 4)
+                  .map((id) => mediaById.get(id))
+                  .filter((item) => Boolean(item?.thumbUrl))
+                  .map((item) => {
                   return item ? (
                     <img
                       key={id}
@@ -318,9 +322,9 @@ export function YearbookExperience({
                     <p className="mt-1 text-[10px] text-faint">{item.profileNames.join(" · ")}</p>
                   ) : null}
                 </div>
-                {item.mediaIds[0] && mediaById.get(item.mediaIds[0]) ? (
+                {item.mediaIds[0] && mediaById.get(item.mediaIds[0])?.thumbUrl ? (
                   <img
-                    src={mediaById.get(item.mediaIds[0])!.thumbUrl}
+                    src={mediaById.get(item.mediaIds[0])!.thumbUrl!}
                     alt=""
                     loading="lazy"
                     className="h-12 w-12 shrink-0 rounded-xl object-cover"
@@ -343,7 +347,7 @@ export function YearbookExperience({
               const cover = profile.coverMediaId ? mediaById.get(profile.coverMediaId) : null;
               return (
                 <div key={profile.id} className="card flex items-center gap-3 p-3.5">
-                  {cover ? (
+                  {cover?.thumbUrl ? (
                     <img src={cover.thumbUrl} alt="" className="h-12 w-12 rounded-2xl object-cover" loading="lazy"/>
                   ) : (
                     <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-raised text-muted">
@@ -404,12 +408,18 @@ export function YearbookExperience({
                   aria-label={`${selected ? "保留" : "移除"}${item.mediaType === "VIDEO" ? "视频" : "照片"} ${item.caption || item.date}`}
                   className={`group relative aspect-square overflow-hidden rounded-xl bg-raised text-left outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${selected ? "" : "opacity-35"} ${editing ? "cursor-pointer" : "cursor-default"}`}
                 >
-                  <img
-                    src={item.thumbUrl}
-                    alt={item.caption || ""}
-                    loading="lazy"
-                    className="h-full w-full object-cover"
-                  />
+                  {item.thumbUrl ? (
+                    <img
+                      src={item.thumbUrl}
+                      alt={item.caption || ""}
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <span className="flex h-full w-full items-center justify-center text-white/75">
+                      <Film size={22} />
+                    </span>
+                  )}
                   {item.mediaType === "VIDEO" ? (
                     <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/55 px-1.5 py-1 text-white">
                       <Film size={11} />
