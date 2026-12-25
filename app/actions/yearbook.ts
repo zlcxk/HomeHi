@@ -7,6 +7,7 @@ import { getContext } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { buildYearbookDraft } from "@/lib/yearbook-data";
 import { finalizeYearbookSnapshot } from "@/lib/yearbook-curation";
+import { canFinalizeYearbook } from "@/lib/yearbook-policy";
 
 const saveSchema = z.object({
   year: z.number().int().min(2000).max(2100),
@@ -31,6 +32,9 @@ export async function saveYearbookAction(
 
   const currentYear = DateTime.now().setZone(context.household.timezone).year;
   if (year > currentYear) return { ok: false, error: "还不能生成未来年份的回忆。" };
+  if (!canFinalizeYearbook(year, currentYear)) {
+    return { ok: false, error: `年度 ${year} 仍在进行中。请在 ${year + 1} 年 1 月 1 日起再正式保存；现在可以继续预览和调整。` };
+  }
 
   const existing = await prisma.yearbook.findUnique({
     where: { householdId_year: { householdId: context.household.id, year } },
