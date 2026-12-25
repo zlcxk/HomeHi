@@ -38,18 +38,16 @@ export default async function YearbookPage({
     },
   });
 
-  let snapshot: YearbookSnapshot;
+  let snapshot: YearbookSnapshot | null = null;
+  let snapshotInvalid = false;
   if (savedRecord) {
     try {
       const parsed = JSON.parse(savedRecord.snapshot) as YearbookSnapshot;
       if (parsed.version !== 1 || parsed.year !== year) throw new Error("Unsupported yearbook snapshot");
       snapshot = parsed;
     } catch {
-      snapshot = await buildYearbookDraft(
-        { userId: context.user.id, householdId: context.household.id },
-        year,
-        timezone,
-      );
+      // Never replace or disguise a broken frozen snapshot with newly generated content.
+      snapshotInvalid = true;
     }
   } else {
     snapshot = await buildYearbookDraft(
@@ -109,12 +107,18 @@ export default async function YearbookPage({
         </div>
       ) : null}
 
-      <YearbookExperience
-        initialSnapshot={snapshot}
-        saved={saved}
-        savedAt={savedRecord?.savedAt.toISOString() ?? null}
-        householdName={context.household.name}
-      />
+      {snapshotInvalid ? (
+        <div role="alert" className="rounded-2xl border border-danger/25 bg-danger/5 p-4 text-[12px] leading-relaxed text-danger">
+          已保存的年度回忆快照暂时无法读取。原始记录没有被覆盖；请保留数据库备份并检查快照数据后再恢复。
+        </div>
+      ) : snapshot ? (
+        <YearbookExperience
+          initialSnapshot={snapshot}
+          saved={saved}
+          savedAt={savedRecord?.savedAt.toISOString() ?? null}
+          householdName={context.household.name}
+        />
+      ) : null}
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-[11px] text-muted">
         <Link href="/photos" className="transition hover:text-ink">
