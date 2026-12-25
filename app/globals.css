@@ -2785,7 +2785,7 @@ html[data-style="swiss"] .app-mobile-nav .tabbar-item {
   color: var(--ink);
   font-size: 14px;
   font-weight: 600;
-  color-scheme: light dark;
+  color-scheme: inherit;
 }
 .date-time-input:disabled { opacity: .45; }
 .date-time-clear {
