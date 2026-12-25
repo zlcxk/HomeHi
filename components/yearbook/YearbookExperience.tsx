@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -532,7 +533,7 @@ function StatCard({
   value,
   label,
 }: {
-  icon: React.ReactNode;
+  icon: ReactNode;
   value: number;
   label: string;
 }) {
