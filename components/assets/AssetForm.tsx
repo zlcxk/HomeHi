@@ -7,6 +7,7 @@ import { saveAssetAction } from "@/app/actions/assets";
 import { MediaUploader } from "@/components/MediaUploader";
 import { SaveBar } from "@/components/compose/SaveBar";
 import { LocationField } from "@/components/pickers/LocationField";
+import { DatePickerField } from "@/components/pickers/DatePickerField";
 import { VisibilityControl } from "@/components/pickers/VisibilityControl";
 import { FormMessage } from "@/components/FormMessage";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -203,12 +204,12 @@ export function AssetForm({
               <label className="label" htmlFor="asset-purchase-date">
                 购买日期
               </label>
-              <input
+              <DatePickerField
                 id="asset-purchase-date"
                 name="purchaseDate"
-                type="date"
                 defaultValue={initial?.purchaseDate || ""}
-                className="field"
+                placeholder="选择购买日期"
+                allowClear
               />
             </div>
             <div>
@@ -242,12 +243,12 @@ export function AssetForm({
               <label className="label" htmlFor="asset-warranty">
                 质保到
               </label>
-              <input
+              <DatePickerField
                 id="asset-warranty"
                 name="warrantyUntil"
-                type="date"
                 defaultValue={initial?.warrantyUntil || ""}
-                className="field"
+                placeholder="选择质保截止日期"
+                allowClear
               />
             </div>
             <div>
@@ -270,12 +271,12 @@ export function AssetForm({
               <label className="label" htmlFor="asset-insurance">
                 保险到
               </label>
-              <input
+              <DatePickerField
                 id="asset-insurance"
                 name="insuranceUntil"
-                type="date"
                 defaultValue={initial?.insuranceUntil || ""}
-                className="field"
+                placeholder="选择保险截止日期"
+                allowClear
               />
             </div>
             <div>

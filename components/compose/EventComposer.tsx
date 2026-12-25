@@ -8,6 +8,7 @@ import { ProfilePicker, type ProfileOption } from "@/components/pickers/ProfileP
 import { AssetPicker } from "@/components/pickers/AssetPicker";
 import { LocationField } from "@/components/pickers/LocationField";
 import { UnifiedCalendarDatePicker, type CalendarLunarInitial } from "@/components/pickers/UnifiedCalendarDatePicker";
+import { DatePickerField } from "@/components/pickers/DatePickerField";
 import type { AssetOption } from "@/lib/view";
 import { RecurrencePicker } from "@/components/pickers/RecurrencePicker";
 import { ReminderPicker } from "@/components/pickers/ReminderPicker";
@@ -167,14 +168,25 @@ export function EventComposer({
                   <label className="label" htmlFor="event-end">
                     结束 <span className="font-normal text-faint">可选</span>
                   </label>
-                  <input
-                    id="event-end"
-                    name="end"
-                    type={allDay ? "date" : "datetime-local"}
-                    value={end}
-                    onChange={(event) => setEnd(event.target.value)}
-                    className="field"
-                  />
+                  {allDay ? (
+                    <DatePickerField
+                      id="event-end"
+                      name="end"
+                      value={end}
+                      onChange={setEnd}
+                      placeholder="选择结束日期"
+                      allowClear
+                    />
+                  ) : (
+                    <input
+                      id="event-end"
+                      name="end"
+                      type="datetime-local"
+                      value={end}
+                      onChange={(event) => setEnd(event.target.value)}
+                      className="field"
+                    />
+                  )}
                 </div>
               </div>
             ) : (

@@ -152,6 +152,7 @@ export function TaskComposer({
           </div>
 
           <input
+            id="task-due"
             name="dueAt"
             type="datetime-local"
             value={due}

@@ -8,6 +8,7 @@ import { MediaUploader, type MediaItem } from "@/components/MediaUploader";
 import { SaveBar } from "@/components/compose/SaveBar";
 import { FormMessage } from "@/components/FormMessage";
 import { SubmitButton } from "@/components/SubmitButton";
+import { DatePickerField } from "@/components/pickers/DatePickerField";
 import type { ActionState } from "@/lib/validation";
 
 const initialState: ActionState = {};
@@ -71,13 +72,11 @@ export function VisitForm({
           <label className="label" htmlFor="visit-date">
             {itemMode ? "完成日期" : "到访日期"}
           </label>
-          <input
+          <DatePickerField
             id="visit-date"
             name="visitedAt"
-            type="date"
             defaultValue={initial?.visitedAt || defaultDate}
             required
-            className="field"
           />
         </div>
 

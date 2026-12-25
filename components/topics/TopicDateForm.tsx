@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { addTopicDateAction } from "@/app/actions/topics";
 import { FormMessage } from "@/components/FormMessage";
 import { SubmitButton } from "@/components/SubmitButton";
+import { DatePickerField } from "@/components/pickers/DatePickerField";
 import type { ActionState } from "@/lib/validation";
 
 const initialState: ActionState = {};
@@ -11,9 +12,13 @@ const initialState: ActionState = {};
 export function TopicDateForm({ topicId }: { topicId: string }) {
   const [state, action] = useActionState(addTopicDateAction, initialState);
   const formRef = useRef<HTMLFormElement>(null);
+  const [date, setDate] = useState("");
 
   useEffect(() => {
-    if (state.success) formRef.current?.reset();
+    if (state.success) {
+      formRef.current?.reset();
+      setDate("");
+    }
   }, [state]);
 
   return (
@@ -38,12 +43,12 @@ export function TopicDateForm({ topicId }: { topicId: string }) {
           <label className="mb-1 block text-[10.5px] text-faint" htmlFor={`topic-date-value-${topicId}`}>
             日期
           </label>
-          <input
+          <DatePickerField
             id={`topic-date-value-${topicId}`}
             name="date"
-            type="date"
+            value={date}
+            onChange={setDate}
             required
-            className="field"
           />
         </div>
         <SubmitButton className="btn btn-primary btn-sm" pendingText="添加中…">

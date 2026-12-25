@@ -115,8 +115,8 @@ export function StoryComposer({
                 name="occurredAt"
                 type="datetime-local"
                 defaultValue={initial?.occurredAt || defaultOccurredAt}
-                className="field"
                 required
+                className="field"
               />
             </div>
             <LocationField defaultValue={initial?.location || ""} suggestions={locations} />

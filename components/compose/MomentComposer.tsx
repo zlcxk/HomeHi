@@ -77,8 +77,8 @@ export function MomentComposer({
                 name="occurredAt"
                 type="datetime-local"
                 defaultValue={defaultOccurredAt}
-                className="field"
                 required
+                className="field"
               />
             </div>
             <LocationField suggestions={locations} />

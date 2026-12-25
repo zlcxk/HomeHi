@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
+import { createPortal } from "react-dom";
+import { CalendarDays, ChevronLeft, ChevronRight, X } from "lucide-react";
 
 export type CalendarDateMode = "SOLAR" | "LUNAR";
 export type CalendarLunarInitial = {
@@ -34,7 +36,7 @@ function dateString(value: SolarYmd): string {
 }
 
 function parseDate(value: string): SolarYmd | null {
-  const match = /^(\\d{4})-(\\d{2})-(\\d{2})/.exec(value);
+  const match = /^(\d{4})-(\d{2})-(\d{2})(?:$|T)/.exec(value);
   if (!match) return null;
   const [, yearText, monthText, dayText] = match;
   const year = Number(yearText);
@@ -57,6 +59,10 @@ function solarMonthDays(year: number, month: number): number {
   return new Date(Date.UTC(year, month, 0)).getUTCDate();
 }
 
+function formatSolar(value: SolarYmd): string {
+  return `${value.year}年${value.month}月${value.day}日`;
+}
+
 export function UnifiedCalendarDatePicker({
   mode,
   onModeChange,
@@ -67,6 +73,10 @@ export function UnifiedCalendarDatePicker({
   yearRange,
   showModeToggle = true,
   className = "",
+  placeholder = "选择日期",
+  disabled = false,
+  required = false,
+  triggerId,
 }: {
   mode: CalendarDateMode;
   onModeChange: (mode: CalendarDateMode) => void;
@@ -78,11 +88,18 @@ export function UnifiedCalendarDatePicker({
   yearRange?: [number, number];
   showModeToggle?: boolean;
   className?: string;
+  placeholder?: string;
+  disabled?: boolean;
+  required?: boolean;
+  triggerId?: string;
 }) {
   const currentYear = new Date().getFullYear();
-  const [from, to] = yearRange ?? [currentYear - 1, currentYear + 10];
+  const [fromYear, toYear] = yearRange ?? [1900, currentYear + 30];
+  const minYear = Math.min(fromYear, toYear);
+  const maxYear = Math.max(fromYear, toYear);
   const selectedSolar = parseDate(solarValue);
   const today = new Date();
+  const [open, setOpen] = useState(false);
   const [solarView, setSolarView] = useState(() => ({
     year: selectedSolar?.year ?? today.getFullYear(),
     month: selectedSolar?.month ?? today.getMonth() + 1,
@@ -113,6 +130,20 @@ export function UnifiedCalendarDatePicker({
       });
     return () => { cancelled = true; };
   }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
 
   // 首次进入农历模式时，从当前公历值精确反算；从公历切换回来时也沿用同一实际日期。
   useEffect(() => {
@@ -215,13 +246,56 @@ export function UnifiedCalendarDatePicker({
     },
   );
   const years = Array.from(
-    { length: Math.max(1, Math.max(to, lunarViewYear, solarView.year) - Math.min(from, lunarViewYear, solarView.year) + 1) },
-    (_, index) => Math.max(from, Math.min(lunarViewYear, solarView.year)) + index,
-  ).reverse();
+    { length: maxYear - minYear + 1 },
+    (_, index) => maxYear - index,
+  );
+
+  const dayCells = useMemo(() => cells.map((day) => {
+    if (day === null) return null;
+    let solar: SolarYmd | null = null;
+    let secondary = "";
+    try {
+      if (mode === "SOLAR") {
+        solar = { year: solarView.year, month: solarView.month, day };
+        if (lunarApi) {
+          const lunar = lunarApi.Solar.fromYmd(solar.year, solar.month, solar.day).getLunar();
+          secondary = lunar.getDay() === 1 ? lunar.getMonthInChinese() : lunar.getDayInChinese();
+        }
+      } else if (lunarApi) {
+        const converted = lunarApi.Lunar.fromYmd(lunarViewYear, lunarViewMonth, day).getSolar();
+        solar = { year: converted.getYear(), month: converted.getMonth(), day: converted.getDay() };
+        secondary = String(converted.getDay());
+      }
+    } catch {
+      secondary = "";
+    }
+    const isToday = Boolean(solar && solar.year === today.getFullYear()
+      && solar.month === today.getMonth() + 1 && solar.day === today.getDate());
+    const inRange = Boolean(solar && solar.year >= minYear && solar.year <= maxYear);
+    const selected = mode === "SOLAR"
+      ? Boolean(selectedSolar && solar && selectedSolar.year === solar.year
+        && selectedSolar.month === solar.month && selectedSolar.day === solar.day)
+      : Boolean(hasLunarSelection && lunarYear === lunarViewYear
+        && lunarMonth === lunarViewMonth && lunarDay === day);
+    return { day, solar, secondary, isToday, inRange, selected };
+  }), [cells, mode, solarView.year, solarView.month, lunarApi, lunarViewYear, lunarViewMonth,
+    today.getFullYear(), today.getMonth(), today.getDate(), minYear, maxYear, selectedSolar?.year,
+    selectedSolar?.month, selectedSolar?.day, hasLunarSelection, lunarYear, lunarMonth, lunarDay]);
+
+  const viewYear = mode === "SOLAR" ? solarView.year : lunarViewYear;
+  const selectedMonthName = lunarMonth < 0 ? `闰${MONTH_NAMES[Math.abs(lunarMonth) - 1]}` : MONTH_NAMES[lunarMonth - 1];
+  const selectedTitle = mode === "LUNAR" && hasLunarSelection
+    ? `${lunarYear}年${selectedMonthName}${DAY_NAMES[lunarDay - 1] || ""}`
+    : selectedSolar ? formatSolar(selectedSolar) : placeholder;
+  const selectedSubtitle = mode === "LUNAR"
+    ? lunarPreview ? `对应公历 · ${formatSolar(lunarPreview)}` : hasLunarSelection ? "正在核对农历日期…" : "选择一个农历日期"
+    : solarLunarLabel || (selectedSolar ? "公历日期" : showModeToggle ? "支持公历与农历切换" : "快速选择公历日期");
 
   function selectSolarDay(day: number) {
     const next = { year: solarView.year, month: solarView.month, day };
+    if (next.year < minYear || next.year > maxYear) return;
     onSolarChange(dateString(next));
+    setOpen(false);
   }
 
   function selectLunarDay(day: number) {
@@ -232,7 +306,33 @@ export function UnifiedCalendarDatePicker({
     setHasLunarSelection(true);
     try {
       const solar = lunarApi.Lunar.fromYmd(lunarViewYear, lunarViewMonth, day).getSolar();
+      if (solar.getYear() < minYear || solar.getYear() > maxYear) return;
       onSolarChange(dateString({ year: solar.getYear(), month: solar.getMonth(), day: solar.getDay() }));
+      setOpen(false);
+    } catch {
+      setLoadError(true);
+    }
+  }
+
+  function selectToday() {
+    const todayDate = { year: today.getFullYear(), month: today.getMonth() + 1, day: today.getDate() };
+    if (mode === "SOLAR") {
+      setSolarView({ year: todayDate.year, month: todayDate.month });
+      onSolarChange(dateString(todayDate));
+      setOpen(false);
+      return;
+    }
+    if (!lunarApi) return;
+    try {
+      const lunar = lunarApi.Solar.fromYmd(todayDate.year, todayDate.month, todayDate.day).getLunar();
+      setLunarYear(lunar.getYear());
+      setLunarMonth(lunar.getMonth());
+      setLunarDay(lunar.getDay());
+      setLunarViewYear(lunar.getYear());
+      setLunarViewMonth(lunar.getMonth());
+      setHasLunarSelection(true);
+      onSolarChange(dateString(todayDate));
+      setOpen(false);
     } catch {
       setLoadError(true);
     }
@@ -246,6 +346,7 @@ export function UnifiedCalendarDatePicker({
   function moveMonth(direction: -1 | 1) {
     if (mode === "SOLAR") {
       const next = new Date(Date.UTC(solarView.year, solarView.month - 1 + direction, 1));
+      if (next.getUTCFullYear() < minYear || next.getUTCFullYear() > maxYear) return;
       setSolarView({ year: next.getUTCFullYear(), month: next.getUTCMonth() + 1 });
       return;
     }
@@ -256,6 +357,7 @@ export function UnifiedCalendarDatePicker({
       return;
     }
     const nextYear = lunarViewYear + direction;
+    if (nextYear < minYear || nextYear > maxYear) return;
     try {
       const targetMonths = lunarApi?.LunarYear.fromYear(nextYear).getMonthsInYear() ?? [];
       const target = direction > 0 ? targetMonths[0] : targetMonths[targetMonths.length - 1];
@@ -269,6 +371,7 @@ export function UnifiedCalendarDatePicker({
 
   function chooseYear(event: ChangeEvent<HTMLSelectElement>) {
     const nextYear = Number(event.target.value);
+    if (nextYear < minYear || nextYear > maxYear) return;
     if (mode === "SOLAR") {
       setSolarView((current) => ({ ...current, year: nextYear }));
       return;
@@ -287,103 +390,188 @@ export function UnifiedCalendarDatePicker({
     setSolarView((current) => ({ ...current, month: nextMonth }));
   }
 
-  const viewYear = mode === "SOLAR" ? solarView.year : lunarViewYear;
-  const selectedLunarDay = mode === "LUNAR" && hasLunarSelection && lunarPreview
-    && lunarYear === lunarViewYear && lunarMonth === lunarViewMonth
-    ? lunarDay
+  const dialog = open && typeof document !== "undefined"
+    ? createPortal(
+        <div
+          className="date-picker-overlay"
+          role="presentation"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setOpen(false);
+          }}
+        >
+          <section
+            className="date-picker-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="date-picker-title"
+          >
+            <div className="date-picker-handle" />
+            <header className="date-picker-dialog-header">
+              <div className="min-w-0">
+                <p className="date-picker-kicker">选择日期</p>
+                <h2 id="date-picker-title" className="date-picker-selected-title">{selectedTitle}</h2>
+                <p className="date-picker-selected-subtitle">{selectedSubtitle}</p>
+              </div>
+              <button
+                type="button"
+                className="date-picker-close"
+                onClick={() => setOpen(false)}
+                aria-label="关闭日期选择器"
+              >
+                <X size={18} />
+              </button>
+            </header>
+
+            {showModeToggle ? (
+              <div className="date-picker-mode-switch" role="group" aria-label="日期历法">
+                {(["SOLAR", "LUNAR"] as const).map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => onModeChange(value)}
+                    aria-pressed={mode === value}
+                  >
+                    {value === "SOLAR" ? "公历" : "农历"}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+
+            <div className="date-picker-calendar">
+              <div className="date-picker-month-nav">
+                <button
+                  type="button"
+                  onClick={() => moveMonth(-1)}
+                  className="date-picker-nav-button"
+                  aria-label="上个月"
+                >
+                  <ChevronLeft size={18} />
+                </button>
+                <div className="date-picker-month-controls">
+                  <select
+                    aria-label={mode === "SOLAR" ? "公历年份" : "农历年份"}
+                    value={viewYear}
+                    onChange={chooseYear}
+                    className="date-picker-select date-picker-year"
+                  >
+                    {years.map((value) => <option key={value} value={value}>{value}年</option>)}
+                  </select>
+                  {mode === "SOLAR" ? (
+                    <select
+                      aria-label="公历月份"
+                      className="date-picker-select"
+                      value={solarView.month}
+                      onChange={chooseSolarMonth}
+                    >
+                      {MONTH_NAMES.map((_, index) => <option key={index + 1} value={index + 1}>{index + 1}月</option>)}
+                    </select>
+                  ) : (
+                    <select
+                      aria-label="农历月份"
+                      className="date-picker-select"
+                      value={lunarViewMonth}
+                      onChange={(event) => changeLunarMonth(Number(event.target.value))}
+                      disabled={!lunarApi || lunarMonths.length === 0}
+                    >
+                      {lunarMonths.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+                    </select>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => moveMonth(1)}
+                  className="date-picker-nav-button"
+                  aria-label="下个月"
+                >
+                  <ChevronRight size={18} />
+                </button>
+              </div>
+
+              <div className="date-picker-grid">
+                {WEEKDAYS.map((day) => (
+                  <span key={day} className="date-picker-weekday">周{day}</span>
+                ))}
+                {dayCells.map((cell, index) => {
+                  if (!cell) return <span key={`blank-${index}`} className="date-picker-empty" />;
+                  return (
+                    <button
+                      key={cell.day}
+                      type="button"
+                      onClick={() => mode === "SOLAR" ? selectSolarDay(cell.day) : selectLunarDay(cell.day)}
+                      aria-pressed={cell.selected}
+                      aria-label={mode === "SOLAR"
+                        ? `${solarView.year}年${solarView.month}月${cell.day}日，${cell.secondary}`
+                        : `${lunarViewYear}年${selectedMonthName}${DAY_NAMES[cell.day - 1]}`}
+                      disabled={!cell.inRange}
+                      className={[
+                        "date-picker-day",
+                        cell.selected ? "is-selected" : "",
+                        cell.isToday ? "is-today" : "",
+                        !cell.inRange ? "is-disabled" : "",
+                      ].filter(Boolean).join(" ")}
+                    >
+                      <span className="date-picker-day-main">
+                        {mode === "SOLAR" ? cell.day : DAY_NAMES[cell.day - 1]}
+                      </span>
+                      <span className="date-picker-day-sub">{cell.secondary}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {loadError ? (
+                <p className="date-picker-status is-error">历法数据暂时无法加载，请刷新页面后重试。</p>
+              ) : mode === "LUNAR" ? (
+                <p className="date-picker-status">
+                  {lunarApi && lunarPreview
+                    ? `所选农历日期对应公历 ${formatSolar(lunarPreview)}`
+                    : lunarApi ? "请选择有效的农历日期" : "正在加载农历数据…"}
+                </p>
+              ) : (
+                <p className="date-picker-status">{solarLunarLabel || "可切换农历查看对应日期"}</p>
+              )}
+            </div>
+
+            <footer className="date-picker-dialog-footer">
+              <button
+                type="button"
+                className="date-picker-today"
+                onClick={selectToday}
+                disabled={today.getFullYear() < minYear || today.getFullYear() > maxYear}
+              >
+                今天
+              </button>
+              <button type="button" className="btn btn-primary btn-sm" onClick={() => setOpen(false)}>
+                完成
+              </button>
+            </footer>
+          </section>
+        </div>,
+        document.body,
+      )
     : null;
 
   return (
-    <div className={className}>
-      {showModeToggle ? (
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <span className="text-[12px] font-medium text-muted">选择日期</span>
-          <div className="flex rounded-full border border-line bg-surface p-0.5" role="group" aria-label="日期历法">
-            {(["SOLAR", "LUNAR"] as const).map((value) => (
-              <button
-                key={value}
-                type="button"
-                onClick={() => onModeChange(value)}
-                aria-pressed={mode === value}
-                className={`rounded-full px-3 py-1.5 text-[11px] transition ${mode === value ? "bg-ink text-paper" : "text-muted hover:bg-raised"}`}
-              >
-                {value === "SOLAR" ? "公历" : "农历"}
-              </button>
-            ))}
-          </div>
-        </div>
-      ) : null}
-
-      <div className="rounded-2xl border border-line bg-surface p-3 sm:p-4">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <button type="button" onClick={() => moveMonth(-1)} className="icon-btn icon-btn-plain h-8 w-8" aria-label="上个月">‹</button>
-          <div className="flex min-w-0 items-center gap-2">
-            <select
-              aria-label={mode === "SOLAR" ? "公历年份" : "农历年份"}
-              className="field min-w-0 px-2 py-1.5 text-[12px]"
-              value={viewYear}
-              onChange={chooseYear}
-            >
-              {years.map((value) => <option key={value} value={value}>{value}年</option>)}
-            </select>
-            {mode === "SOLAR" ? (
-              <select
-                aria-label="公历月份"
-                className="field min-w-0 px-2 py-1.5 text-[12px]"
-                value={solarView.month}
-                onChange={chooseSolarMonth}
-              >
-                {MONTH_NAMES.map((_, index) => <option key={index + 1} value={index + 1}>{index + 1}月</option>)}
-              </select>
-            ) : (
-              <select
-                aria-label="农历月份"
-                className="field min-w-0 px-2 py-1.5 text-[12px]"
-                value={lunarViewMonth}
-                onChange={(event) => changeLunarMonth(Number(event.target.value))}
-                disabled={!lunarApi || lunarMonths.length === 0}
-              >
-                {lunarMonths.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
-              </select>
-            )}
-          </div>
-          <button type="button" onClick={() => moveMonth(1)} className="icon-btn icon-btn-plain h-8 w-8" aria-label="下个月">›</button>
-        </div>
-
-        <div className="grid grid-cols-7 gap-1">
-          {WEEKDAYS.map((day) => (
-            <span key={day} className="py-1 text-center text-[10px] font-medium text-faint">周{day}</span>
-          ))}
-          {cells.map((day, index) => {
-            if (day === null) return <span key={`blank-${index}`} className="aspect-square" />;
-            const selected = mode === "SOLAR"
-              ? Boolean(selectedSolar && selectedSolar.year === solarView.year && selectedSolar.month === solarView.month && selectedSolar.day === day)
-              : Boolean(selectedLunarDay === day);
-            return (
-              <button
-                key={day}
-                type="button"
-                onClick={() => mode === "SOLAR" ? selectSolarDay(day) : selectLunarDay(day)}
-                aria-pressed={selected}
-                className={`flex aspect-square min-h-9 flex-col items-center justify-center rounded-xl text-[12px] tabular-nums transition ${selected ? "bg-ink font-semibold text-paper" : "text-ink hover:bg-raised"}`}
-              >
-                <span>{mode === "SOLAR" ? day : DAY_NAMES[day - 1]}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <p className={`mt-3 min-h-5 text-[11px] ${loadError ? "text-danger" : "text-muted"}`}>
-          {loadError
-            ? "历法数据暂时无法加载，请刷新页面后重试。"
-            : mode === "LUNAR"
-              ? lunarApi && lunarPreview
-                ? `所选农历日期对应公历 ${lunarPreview.year}年${lunarPreview.month}月${lunarPreview.day}日`
-                : lunarApi ? "请选择有效的农历日期" : "正在加载农历数据…"
-              : solarLunarLabel || " "}
-        </p>
-      </div>
-
+    <div className={`unified-date-picker ${className}`}>
+      <button
+        id={triggerId}
+        type="button"
+        className="date-picker-trigger"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-required={required || undefined}
+        disabled={disabled}
+        onClick={() => setOpen(true)}
+      >
+        <span className="date-picker-trigger-icon"><CalendarDays size={17} /></span>
+        <span className="date-picker-trigger-copy">
+          <span className={selectedSolar || (mode === "LUNAR" && hasLunarSelection) ? "date-picker-trigger-value" : "date-picker-trigger-placeholder"}>
+            {selectedTitle}
+          </span>
+          <span className="date-picker-trigger-subtitle">{selectedSubtitle}</span>
+        </span>
+        <span className="date-picker-trigger-action">{showModeToggle ? "公历 / 农历" : "选择"}</span>
+      </button>
       {namePrefix ? (
         <>
           <input type="hidden" name={`${namePrefix}Year`} value={mode === "LUNAR" && lunarApi && hasLunarSelection ? lunarYear : ""} />
@@ -392,6 +580,7 @@ export function UnifiedCalendarDatePicker({
           <input type="hidden" name={`${namePrefix}Leap`} value={mode === "LUNAR" && lunarApi && hasLunarSelection && lunarMonth < 0 ? "true" : "false"} />
         </>
       ) : null}
+      {dialog}
     </div>
   );
 }
