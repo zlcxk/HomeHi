@@ -75,13 +75,15 @@ export default async function YearbookPage({
         }
         action={
           <div className="flex items-center gap-1.5">
-            <Link
-              href={`/yearbook?year=${previousYear}`}
-              className="icon-btn icon-btn-plain"
-              aria-label={`${previousYear}年`}
-            >
-              <ArrowLeft size={16} />
-            </Link>
+            {year > 2000 ? (
+              <Link
+                href={`/yearbook?year=${previousYear}`}
+                className="icon-btn icon-btn-plain"
+                aria-label={`${previousYear}年`}
+              >
+                <ArrowLeft size={16} />
+              </Link>
+            ) : null}
             {year < currentYear ? (
               <Link
                 href={`/yearbook?year=${nextYear}`}
