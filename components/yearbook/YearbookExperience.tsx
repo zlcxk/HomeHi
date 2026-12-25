@@ -410,7 +410,7 @@ export function YearbookExperience({
 
         {editing && !saved ? (
           <p className="rounded-xl bg-raised px-3 py-2 text-[11px] text-muted">
-            点选照片可将其从年度回忆中移除或恢复。原始照片不会被删除。
+            点选影像可将其从年度回忆中移除或恢复。这里只调整精选，不会删除原始媒体。
           </p>
         ) : null}
 
@@ -474,7 +474,7 @@ export function YearbookExperience({
                 <LockKeyhole size={15} /> 这份年度回忆已固定保存
               </div>
               <p className="mt-1 text-[11px] text-muted">
-                {savedAt ? `保存于 ${new Date(savedAt).toLocaleString()}` : "已保存为家庭年度档案"}。之后新增的照片不会改变这份回忆。
+                {savedAt ? `保存于 ${new Date(savedAt).toLocaleString()}` : "已保存为家庭年度档案"}。之后新增的照片不会改变精选列表；原始媒体被彻底删除后，其影像仍可能无法显示。
               </p>
             </>
           ) : (
@@ -489,7 +489,7 @@ export function YearbookExperience({
                 maxLength={64}
                 className="field w-full max-w-[320px]"
               />
-              <p className="mt-1 text-[10.5px] text-muted">确认后将保存当前照片选择和回忆内容，后续不会自动覆盖。</p>
+              <p className="mt-1 text-[10.5px] text-muted">确认后固定当前精选与顺序；原始媒体仍由照片库管理，彻底删除源文件可能导致回忆中的影像无法显示。</p>
             </>
           )}
         </div>
