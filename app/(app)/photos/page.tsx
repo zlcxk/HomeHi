@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Camera, Film, FolderPlus, Heart, Images } from "lucide-react";
+import { ArrowRight, BookHeart, Camera, Film, FolderPlus, Heart, Images } from "lucide-react";
 import { requireContext } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { mediaWhere } from "@/lib/access";
@@ -56,6 +56,20 @@ export default async function PhotosPage({
           </div>
         }
       />
+
+      <Link
+        href="/yearbook"
+        className="group card mb-7 flex items-center gap-3 p-3.5 transition hover:border-line-strong"
+      >
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+          <BookHeart size={19} strokeWidth={1.8} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[13px] font-semibold">年度回忆</span>
+          <span className="mt-0.5 block text-[11px] text-muted">自动整理这一年的照片与家庭时刻</span>
+        </span>
+        <ArrowRight size={16} className="text-faint transition group-hover:translate-x-0.5 group-hover:text-ink" />
+      </Link>
 
       {albums.length > 0 ? (
         <section className="photo-albums-section mb-8">
