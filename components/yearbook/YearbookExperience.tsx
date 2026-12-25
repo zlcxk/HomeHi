@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState, useTransition } from "react";
-import type { ReactNode } from "react";
+import type { ReactNode, TouchEvent as ReactTouchEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -102,7 +102,7 @@ export function YearbookExperience({
     setSlideIndex(Math.max(0, Math.min(slides.length - 1, displayIndex + direction)));
   }
 
-  function handleTouchStart(event: React.TouchEvent<HTMLElement>) {
+  function handleTouchStart(event: ReactTouchEvent<HTMLElement>) {
     const touch = event.changedTouches[0];
     touchStart.current = { x: touch.clientX, y: touch.clientY };
   }
@@ -275,6 +275,7 @@ export function YearbookExperience({
             </button>
             <span
               className="min-w-[3.5rem] select-none text-center text-[9px] font-medium tracking-[0.18em] text-white/50 tabular-nums"
+              role="status"
               aria-live="polite"
               aria-label={`第 ${displayIndex + 1} 页，共 ${slides.length} 页`}
             >
