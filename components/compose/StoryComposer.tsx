@@ -10,7 +10,6 @@ import { ProfilePicker, type ProfileOption } from "@/components/pickers/ProfileP
 import { LocationField } from "@/components/pickers/LocationField";
 import { TagPicker } from "@/components/pickers/TagPicker";
 import { VisibilityControl } from "@/components/pickers/VisibilityControl";
-import { DateTimePickerField } from "@/components/pickers/DatePickerField";
 import { SubmitButton } from "@/components/SubmitButton";
 import { FormMessage } from "@/components/FormMessage";
 import type { ActionState } from "@/lib/validation";
@@ -111,11 +110,13 @@ export function StoryComposer({
               <label className="label" htmlFor="story-occurred">
                 发生时间
               </label>
-              <DateTimePickerField
+              <input
                 id="story-occurred"
                 name="occurredAt"
+                type="datetime-local"
                 defaultValue={initial?.occurredAt || defaultOccurredAt}
                 required
+                className="field"
               />
             </div>
             <LocationField defaultValue={initial?.location || ""} suggestions={locations} />
