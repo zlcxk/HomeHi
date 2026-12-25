@@ -282,6 +282,8 @@ export function DistanceHeartbeatExperience({
     <div className="page-distance space-y-5 pb-8">
       <PageHeader
         title="距离心跳"
+        eyebrow="A LITTLE CLOSER, EVERY DAY"
+        description="记录家庭成员之间的日常直线距离。"
         action={
           <button
             type="button"
@@ -307,7 +309,14 @@ export function DistanceHeartbeatExperience({
 
       {pairs.length > 0 && selectedPair ? (
         <>
-          {pairs.length > 1 ? (
+          <section className="space-y-3">
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <p className="eyebrow">TWO PEOPLE, ONE PULSE</p>
+                <h2 className="font-display mt-1 text-[25px] leading-tight">选择一组家人</h2>
+              </div>
+              <span className="text-[11px] text-faint">{pairs.length} 组关系</span>
+            </div>
             <div className="flex gap-2 overflow-x-auto pb-1">
               {pairs.map((pair) => {
                 const selected = selectedPair.key === pair.key;
@@ -317,24 +326,29 @@ export function DistanceHeartbeatExperience({
                     type="button"
                     onClick={() => setSelectedPairKey(pair.key)}
                     aria-pressed={selected}
-                    className={"flex shrink-0 items-center gap-2 rounded-full border px-3 py-2 text-left transition " + (
+                    className={"flex shrink-0 items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-left transition " + (
                       selected
-                        ? "border-accent/35 bg-accent-soft/55"
+                        ? "border-accent/35 bg-accent-soft/55 shadow-sm"
                         : "border-line bg-surface hover:bg-raised"
                     )}
                   >
                     <div className="flex -space-x-2">
-                      <Avatar name={pair.memberA.name} src={pair.memberA.avatarUrl} size={25} className="ring-2 ring-surface" />
-                      <Avatar name={pair.memberB.name} src={pair.memberB.avatarUrl} size={25} className="ring-2 ring-surface" />
+                      <Avatar name={pair.memberA.name} src={pair.memberA.avatarUrl} size={28} className="ring-2 ring-surface" />
+                      <Avatar name={pair.memberB.name} src={pair.memberB.avatarUrl} size={28} className="ring-2 ring-surface" />
                     </div>
-                    <span className="text-[12px] font-medium text-ink">
-                      {pair.memberA.name} · {pair.memberB.name}
+                    <span>
+                      <span className="block text-[12px] font-semibold text-ink">
+                        {pair.memberA.name} · {pair.memberB.name}
+                      </span>
+                      <span className="mt-0.5 block text-[10px] text-faint">
+                        {pair.sharing ? "双方共享中" : "历史心跳"}
+                      </span>
                     </span>
                   </button>
                 );
               })}
             </div>
-          ) : null}
+          </section>
 
           <section className="flex items-end justify-between gap-4 rounded-[24px] border border-line bg-surface px-5 py-4 shadow-card sm:px-6">
             <div className="min-w-0">
@@ -357,17 +371,17 @@ export function DistanceHeartbeatExperience({
           <section className="overflow-hidden rounded-[26px] border border-line bg-surface shadow-card">
             <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-2 pt-5 sm:px-6">
               <h2 className="font-display text-[20px] leading-tight text-ink">每日平均距离</h2>
-              <div className="flex items-center gap-1 rounded-full border border-line bg-paper/70 p-1">
+              <div className="flex items-center gap-0.5 rounded-full border border-line bg-paper/70 p-0.5">
                 <button
                   type="button"
-                  className="icon-btn icon-btn-plain !h-8 !w-8"
+                  className="icon-btn icon-btn-plain !h-7 !w-7"
                   onClick={() => setMonth(shiftMonth(month, -1))}
                   disabled={!canGoBack}
                   aria-label="上个月"
                 >
-                  <ArrowLeft size={14} />
+                  <ArrowLeft size={12} />
                 </button>
-                <span className="min-w-[88px] text-center text-[11px] font-semibold tabular-nums text-ink">
+                <span className="min-w-[78px] text-center text-[10px] font-semibold tabular-nums text-ink">
                   {monthLabel(month)}
                 </span>
                 <button
@@ -377,7 +391,7 @@ export function DistanceHeartbeatExperience({
                   disabled={!canGoForward}
                   aria-label="下个月"
                 >
-                  <ArrowRight size={14} />
+                  <ArrowRight size={12} />
                 </button>
               </div>
             </div>
