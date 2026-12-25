@@ -115,6 +115,7 @@ export default async function YearbookPage({
         </div>
       ) : snapshot ? (
         <YearbookExperience
+          key={year}
           initialSnapshot={snapshot}
           saved={saved}
           savedAt={savedRecord?.savedAt.toISOString() ?? null}
