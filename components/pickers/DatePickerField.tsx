@@ -13,6 +13,7 @@ type DateValueProps = {
   placeholder?: string;
   yearRange?: [number, number];
   disabled?: boolean;
+  required?: boolean;
   allowClear?: boolean;
   className?: string;
 };
@@ -38,6 +39,7 @@ export function DatePickerField({
   placeholder = "选择日期",
   yearRange,
   disabled = false,
+  required = false,
   allowClear = false,
   className = "",
 }: DateValueProps) {
@@ -56,6 +58,7 @@ export function DatePickerField({
             showModeToggle={false}
             placeholder={placeholder}
             disabled={disabled}
+            required={required}
             yearRange={yearRange}
             triggerId={id}
           />
