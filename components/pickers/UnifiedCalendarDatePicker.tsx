@@ -86,9 +86,10 @@ export function UnifiedCalendarDatePicker({
   const currentYear = new Date().getFullYear();
   const [from, to] = yearRange ?? [currentYear - 1, currentYear + 10];
   const selectedSolar = parseDate(solarValue);
+  const today = new Date();
   const [solarView, setSolarView] = useState(() => ({
-    year: selectedSolar?.year ?? currentYear,
-    month: selectedSolar?.month ?? 1,
+    year: selectedSolar?.year ?? today.getFullYear(),
+    month: selectedSolar?.month ?? today.getMonth() + 1,
   }));
   const [lunarYear, setLunarYear] = useState(lunarInitial?.year ?? currentYear);
   const [lunarMonth, setLunarMonth] = useState(
