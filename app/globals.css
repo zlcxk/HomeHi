@@ -1270,3 +1270,1406 @@ html[data-style="swiss"] .task-row:hover { border-left-color: var(--accent); bac
 html[data-style="editorial"] .media-tile,
 html[data-style="editorial"] .album-cover { border-radius: 1rem; }
 html[data-style="editorial"] .entry-card { border-radius: 1.8rem 1.8rem 1.8rem .9rem; }
+
+
+/* ==========================================================================
+   HomeHi 2.1 — Visual identity and interaction language
+   Classic (editorial) intentionally inherits the 2.0 presentation unchanged.
+   The other styles alter page composition as well as surface treatments.
+   ========================================================================== */
+
+/* Shared page hooks. These selectors are deliberately scoped so the Classic
+   experience and focused composition pages keep their existing geometry. */
+.page-today,
+.page-calendar,
+.page-photos,
+.page-tasks,
+.page-profiles {
+  --page-motion: 180ms;
+}
+.today-page-header,
+.calendar-page-header {
+  position: relative;
+}
+
+/* Memphis: an expressive scrapbook with offset blocks and geometric rhythm. */
+html[data-style="memphis"] .page-today .today-page-header {
+  padding: 0 0 1.15rem;
+  border-bottom: 3px solid var(--ink);
+}
+html[data-style="memphis"] .page-today .today-page-header::after {
+  content: "FAMILY / DAILY";
+  align-self: flex-end;
+  position: absolute;
+  right: 0;
+  bottom: .2rem;
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .16em;
+}
+html[data-style="memphis"] .today-layout {
+  gap: 1.35rem;
+}
+html[data-style="memphis"] .today-section h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  font-weight: 850;
+  letter-spacing: -.035em;
+}
+html[data-style="memphis"] .today-agenda .card,
+html[data-style="memphis"] .today-upcoming .card,
+html[data-style="memphis"] .today-topics .card {
+  border: 2px solid var(--ink);
+  border-radius: .8rem;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+html[data-style="memphis"] .today-recent .entry-card:nth-child(odd) {
+  border-radius: .65rem 1.6rem .65rem .65rem;
+}
+html[data-style="memphis"] .today-recent .entry-card:nth-child(even) {
+  transform: rotate(.35deg);
+}
+html[data-style="memphis"] .page-calendar .calendar-board {
+  padding: .9rem;
+  border: 2px solid var(--ink);
+  border-radius: .9rem;
+  box-shadow: 6px 6px 0 var(--ink);
+}
+html[data-style="memphis"] .page-calendar .calendar-days-grid {
+  gap: .35rem;
+}
+html[data-style="memphis"] .page-calendar .calendar-day-cell {
+  border: 1.5px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  border-radius: .45rem;
+  box-shadow: 1px 1px 0 color-mix(in srgb, var(--ink) 16%, transparent);
+}
+html[data-style="memphis"] .page-calendar .calendar-day-cell[aria-current="date"] {
+  border: 2px solid var(--ink);
+  background: var(--lime) !important;
+  color: #211b2b !important;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+html[data-style="memphis"] .page-photos .photo-album-strip {
+  padding-top: .35rem;
+}
+html[data-style="memphis"] .page-photos .album-cover {
+  border: 2px solid var(--ink);
+  border-radius: .5rem;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+html[data-style="memphis"] .page-photos .media-grid-items {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .45rem;
+}
+html[data-style="memphis"] .page-photos .media-tile:nth-child(7n + 2) {
+  border-radius: .35rem 1.2rem .35rem .35rem;
+}
+html[data-style="memphis"] .page-photos .media-tile:nth-child(7n + 5) {
+  border-radius: 1.2rem .35rem .35rem .35rem;
+}
+html[data-style="memphis"] .page-tasks .task-section > .task-list {
+  border: 2px solid var(--ink);
+  border-radius: .75rem;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+html[data-style="memphis"] .page-tasks .task-section:nth-of-type(2n) .task-row:nth-child(odd) {
+  background: color-mix(in srgb, var(--lime) 12%, transparent);
+}
+html[data-style="memphis"] .page-profiles .profile-grid {
+  gap: 1rem;
+}
+html[data-style="memphis"] .page-profiles .profile-card {
+  border: 2px solid var(--ink);
+  border-radius: .8rem;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+/* Pop Art: comic panels, punchy type and strong graphic framing. */
+html[data-style="pop-art"] .page-today .today-page-header,
+html[data-style="pop-art"] .page-calendar .calendar-page-header {
+  padding-bottom: 1rem;
+  border-bottom: 4px solid var(--ink);
+}
+html[data-style="pop-art"] .page-today .today-page-header h1,
+html[data-style="pop-art"] .page-calendar .calendar-page-header h1 {
+  font-weight: 950;
+  letter-spacing: -.055em;
+}
+html[data-style="pop-art"] .today-section h2,
+html[data-style="pop-art"] .page-tasks .task-section h2,
+html[data-style="pop-art"] .page-profiles section h2 {
+  text-transform: uppercase;
+  letter-spacing: .025em;
+  font-weight: 900;
+}
+html[data-style="pop-art"] .today-agenda .card,
+html[data-style="pop-art"] .today-upcoming .card,
+html[data-style="pop-art"] .today-topics .card,
+html[data-style="pop-art"] .page-tasks .task-list {
+  border: 3px solid var(--ink);
+  border-radius: .45rem;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+html[data-style="pop-art"] .page-calendar .calendar-board {
+  border: 3px solid var(--ink);
+  border-radius: .5rem;
+  box-shadow: 6px 6px 0 var(--ink);
+}
+html[data-style="pop-art"] .page-calendar .calendar-weekdays span {
+  color: var(--ink);
+  font-weight: 900;
+  text-transform: uppercase;
+}
+html[data-style="pop-art"] .page-calendar .calendar-day-cell {
+  border: 1.5px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  border-radius: .25rem;
+  font-weight: 800;
+}
+html[data-style="pop-art"] .page-calendar .calendar-day-cell[aria-current="date"] {
+  border: 3px solid var(--ink);
+  background: var(--accent) !important;
+  color: #fff !important;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+html[data-style="pop-art"] .page-photos .media-grid-items {
+  gap: .5rem;
+}
+html[data-style="pop-art"] .page-photos .media-tile {
+  border: 2px solid var(--ink);
+  border-radius: .2rem;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+html[data-style="pop-art"] .page-photos .media-tile:nth-child(6n + 2) {
+  transform: rotate(1deg);
+}
+html[data-style="pop-art"] .page-photos .media-tile:nth-child(6n + 5) {
+  transform: rotate(-1deg);
+}
+html[data-style="pop-art"] .page-tasks .task-row {
+  border-bottom: 1px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+}
+html[data-style="pop-art"] .page-tasks .task-complete-button {
+  border: 2px solid var(--ink);
+  border-radius: .25rem;
+}
+html[data-style="pop-art"] .page-profiles .profile-card {
+  border: 2px solid var(--ink);
+  border-radius: .45rem;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+/* Clay: tactile, layered surfaces and recessed controls. */
+html[data-style="clay"] .page-today .today-page-header {
+  padding: 1.2rem 1.3rem;
+  border-radius: 1.7rem;
+  background: var(--surface);
+  box-shadow: 8px 9px 20px color-mix(in srgb, var(--ink) 10%, transparent),
+    -6px -6px 18px color-mix(in srgb, var(--surface) 92%, transparent);
+}
+html[data-style="clay"] .today-layout {
+  gap: 2rem;
+}
+html[data-style="clay"] .today-agenda .card,
+html[data-style="clay"] .today-upcoming .card,
+html[data-style="clay"] .today-topics .card,
+html[data-style="clay"] .page-tasks .task-list,
+html[data-style="clay"] .page-calendar .calendar-board {
+  border: 0;
+  border-radius: 1.55rem;
+  box-shadow: 8px 9px 20px color-mix(in srgb, var(--ink) 10%, transparent),
+    -6px -6px 18px color-mix(in srgb, var(--surface) 92%, transparent);
+}
+html[data-style="clay"] .page-calendar .calendar-board {
+  padding: .8rem;
+}
+html[data-style="clay"] .page-calendar .calendar-day-cell {
+  border-radius: 1rem;
+}
+html[data-style="clay"] .page-calendar .calendar-day-cell[aria-current="date"] {
+  background: var(--accent) !important;
+  color: var(--accent-ink) !important;
+  box-shadow: inset 3px 3px 7px color-mix(in srgb, var(--ink) 18%, transparent),
+    inset -3px -3px 7px color-mix(in srgb, var(--surface) 22%, transparent);
+}
+html[data-style="clay"] .page-photos .media-grid-items {
+  gap: .55rem;
+}
+html[data-style="clay"] .page-photos .media-tile,
+html[data-style="clay"] .page-photos .album-cover,
+html[data-style="clay"] .page-profiles .profile-card {
+  border: 0;
+  border-radius: 1.3rem;
+  box-shadow: 7px 8px 18px color-mix(in srgb, var(--ink) 11%, transparent),
+    -5px -5px 14px color-mix(in srgb, var(--surface) 90%, transparent);
+}
+html[data-style="clay"] .page-tasks .task-row {
+  min-height: 66px;
+}
+html[data-style="clay"] .page-tasks .task-complete-button {
+  border: 0;
+  box-shadow: inset 2px 2px 5px color-mix(in srgb, var(--ink) 12%, transparent),
+    inset -2px -2px 5px color-mix(in srgb, var(--surface) 85%, transparent);
+}
+
+/* Swiss: editorial grid, crisp rules and deliberately quiet surfaces. */
+html[data-style="swiss"] .page-today .today-page-header,
+html[data-style="swiss"] .page-calendar .calendar-page-header {
+  padding-bottom: 1.2rem;
+  border-bottom: 2px solid var(--ink);
+}
+html[data-style="swiss"] .today-layout {
+  gap: 2.5rem;
+}
+html[data-style="swiss"] .today-section h2,
+html[data-style="swiss"] .page-tasks .task-section h2,
+html[data-style="swiss"] .page-profiles section h2 {
+  font-family: var(--style-display-font);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+@media (min-width: 1024px) {
+  html[data-style="swiss"] .today-primary {
+    padding-right: 1.75rem;
+    border-right: 1px solid var(--line-strong);
+  }
+}
+html[data-style="swiss"] .today-agenda .card,
+html[data-style="swiss"] .today-upcoming .card,
+html[data-style="swiss"] .today-topics .card,
+html[data-style="swiss"] .page-tasks .task-list,
+html[data-style="swiss"] .page-calendar .calendar-board {
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+  box-shadow: none;
+}
+html[data-style="swiss"] .page-calendar .calendar-board {
+  padding: .5rem;
+}
+html[data-style="swiss"] .page-calendar .calendar-days-grid {
+  gap: 0;
+}
+html[data-style="swiss"] .page-calendar .calendar-day-cell {
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+html[data-style="swiss"] .page-calendar .calendar-day-cell[aria-current="date"] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  background: var(--accent-soft) !important;
+  color: var(--ink) !important;
+}
+html[data-style="swiss"] .page-photos .media-grid-items {
+  gap: 3px;
+}
+html[data-style="swiss"] .page-photos .media-tile,
+html[data-style="swiss"] .page-photos .album-cover {
+  border-radius: .15rem;
+}
+html[data-style="swiss"] .page-tasks .task-list {
+  border-radius: 0;
+}
+html[data-style="swiss"] .page-tasks .task-row {
+  border-left: 3px solid transparent;
+  border-bottom: 1px solid var(--line);
+}
+html[data-style="swiss"] .page-tasks .task-row[data-done="true"] {
+  border-left-color: var(--sage);
+}
+html[data-style="swiss"] .page-profiles .profile-grid {
+  gap: 0;
+}
+html[data-style="swiss"] .page-profiles .profile-card {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Deliberate press feedback: each non-Classic language has its own tactile response. */
+html[data-style="memphis"] .btn:active,
+html[data-style="memphis"] .icon-btn:active,
+html[data-style="memphis"] .chip:active,
+html[data-style="memphis"] .tabbar-create:active {
+  transform: translate(3px, 3px) !important;
+  box-shadow: none !important;
+}
+html[data-style="pop-art"] .btn:active,
+html[data-style="pop-art"] .icon-btn:active,
+html[data-style="pop-art"] .chip:active,
+html[data-style="pop-art"] .tabbar-create:active {
+  transform: translate(4px, 4px) rotate(-.5deg) !important;
+  box-shadow: none !important;
+}
+html[data-style="clay"] .btn:active,
+html[data-style="clay"] .icon-btn:active,
+html[data-style="clay"] .chip:active,
+html[data-style="clay"] .tabbar-create:active,
+html[data-style="clay"] .page-tasks .task-complete-button:active {
+  transform: translateY(2px) scale(.97) !important;
+  box-shadow: inset 3px 3px 7px color-mix(in srgb, var(--ink) 15%, transparent),
+    inset -3px -3px 7px color-mix(in srgb, var(--surface) 75%, transparent) !important;
+}
+html[data-style="swiss"] .btn:active,
+html[data-style="swiss"] .icon-btn:active,
+html[data-style="swiss"] .chip:active,
+html[data-style="swiss"] .tabbar-create:active {
+  transform: translateY(1px) !important;
+  box-shadow: none !important;
+}
+
+/* Cross-style focus and hover polish; reduced-motion preferences remain respected
+   by the base media query above. */
+@media (hover: hover) and (pointer: fine) {
+  html[data-style="memphis"] .page-photos .media-tile:hover {
+    transform: translateY(-3px) rotate(0deg);
+  }
+  html[data-style="pop-art"] .page-photos .media-tile:hover {
+    transform: translateY(-4px) rotate(0deg);
+  }
+  html[data-style="clay"] .page-photos .media-tile:hover,
+  html[data-style="clay"] .page-profiles .profile-card:hover {
+    transform: translateY(-3px);
+  }
+  html[data-style="swiss"] .page-photos .media-tile:hover {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+/* Completion feedback is interaction-driven (:active/:focus), not replayed on page load. */
+
+/* Theme picker previews are miniature compositions, not color-only swatches. */
+.style-preview {
+  display: block;
+  height: 112px;
+  overflow: hidden;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+}
+.preview-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 12px;
+}
+.preview-brand-mark {
+  width: 34px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+.preview-window-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+.preview-window-dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+.preview-canvas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 25%;
+  gap: 6px;
+  height: 78px;
+  padding-top: 7px;
+}
+.preview-main,
+.preview-aside {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+.preview-title {
+  width: 62%;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--ink);
+}
+.preview-kicker {
+  width: 35%;
+  height: 3px;
+  background: var(--muted);
+  opacity: .65;
+}
+.preview-feature {
+  display: flex;
+  min-height: 37px;
+  gap: 5px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+}
+.preview-feature-image {
+  width: 38%;
+  flex: none;
+  border-radius: 4px;
+  background: linear-gradient(135deg, var(--accent-soft), var(--lime-soft));
+}
+.preview-feature-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+.preview-feature-copy i,
+.preview-row i,
+.preview-aside i {
+  display: block;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--muted);
+  opacity: .65;
+}
+.preview-feature-copy i:last-child { width: 62%; }
+.preview-row {
+  display: flex;
+  gap: 4px;
+}
+.preview-row i {
+  height: 13px;
+  flex: 1;
+  background: var(--raised);
+  border: 1px solid var(--line);
+}
+.preview-aside i {
+  height: 14px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+}
+.style-preview--editorial {
+  border-radius: 14px 14px 14px 5px;
+}
+.style-preview--editorial .preview-feature {
+  border-radius: 12px 12px 12px 4px;
+}
+.style-preview--memphis {
+  border: 2px solid #211b2b;
+  border-radius: 8px;
+  background-color: #fff5dc;
+  box-shadow: 3px 3px 0 #211b2b;
+}
+.style-preview--memphis .preview-canvas {
+  grid-template-columns: 1fr 34%;
+}
+.style-preview--memphis .preview-title {
+  height: 10px;
+  width: 76%;
+  background: #f04491;
+  transform: rotate(-1deg);
+}
+.style-preview--memphis .preview-feature {
+  border: 2px solid #211b2b;
+  border-radius: 4px;
+  box-shadow: 2px 2px 0 #211b2b;
+}
+.style-preview--memphis .preview-row i:nth-child(2) {
+  background: #d8f2ed;
+  transform: translateY(3px);
+}
+.style-preview--pop-art {
+  border: 3px solid #171717;
+  border-radius: 4px;
+  background-color: #fff4b5;
+  background-image: radial-gradient(#171717 1px, transparent 1.5px);
+  background-size: 8px 8px;
+  box-shadow: 3px 3px 0 #171717;
+}
+.style-preview--pop-art .preview-title {
+  width: 82%;
+  height: 11px;
+  border-radius: 0;
+  background: #ed302c;
+}
+.style-preview--pop-art .preview-feature {
+  border: 2px solid #171717;
+  border-radius: 2px;
+  box-shadow: 2px 2px 0 #171717;
+}
+.style-preview--pop-art .preview-aside i:first-child {
+  height: 22px;
+  background: #ed302c;
+}
+.style-preview--clay {
+  border: 0;
+  border-radius: 18px;
+  background: #f0edff;
+  box-shadow: inset 4px 4px 10px #d8d1ed, inset -4px -4px 10px #fff;
+}
+.style-preview--clay .preview-feature,
+.style-preview--clay .preview-row i,
+.style-preview--clay .preview-aside i {
+  border: 0;
+  border-radius: 9px;
+  box-shadow: 3px 3px 7px #d8d1ed, -3px -3px 7px #fff;
+}
+.style-preview--clay .preview-feature-image {
+  border-radius: 8px;
+}
+.style-preview--swiss {
+  border: 1px solid #cfd4ce;
+  border-radius: 3px;
+  background: #f5f5f1;
+}
+.style-preview--swiss .preview-canvas {
+  grid-template-columns: 1fr 20%;
+  gap: 4px;
+}
+.style-preview--swiss .preview-title {
+  width: 90%;
+  height: 5px;
+  border-radius: 0;
+  background: #202321;
+}
+.style-preview--swiss .preview-feature {
+  border-radius: 2px;
+  border-color: #aeb6af;
+  box-shadow: none;
+}
+.style-preview--swiss .preview-row i,
+.style-preview--swiss .preview-aside i {
+  border-radius: 0;
+  border-color: #b9c0ba;
+  box-shadow: none;
+}
+
+@media (max-width: 640px) {
+  html[data-style="memphis"] .page-today .today-page-header,
+  html[data-style="pop-art"] .page-today .today-page-header,
+  html[data-style="clay"] .page-today .today-page-header,
+  html[data-style="swiss"] .page-today .today-page-header {
+    margin-inline: -2px;
+  }
+  html[data-style="swiss"] .page-photos .media-grid-items {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Themed task boards use distinct group composition; Classic keeps the 2.0 stack. */
+html[data-style="memphis"] .page-tasks .task-sections,
+html[data-style="pop-art"] .page-tasks .task-sections,
+html[data-style="swiss"] .page-tasks .task-sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+html[data-style="memphis"] .page-tasks .task-section,
+html[data-style="pop-art"] .page-tasks .task-section,
+html[data-style="swiss"] .page-tasks .task-section {
+  min-width: 0;
+  margin-bottom: 0;
+}
+html[data-style="clay"] .page-tasks .task-sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .25rem;
+}
+html[data-style="clay"] .page-tasks .task-section {
+  margin-bottom: 1.1rem;
+}
+@media (max-width: 760px) {
+  html[data-style="memphis"] .page-tasks .task-sections,
+  html[data-style="pop-art"] .page-tasks .task-sections,
+  html[data-style="swiss"] .page-tasks .task-sections {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* Page composition is allowed to diverge by style, not just by surface treatment. */
+@media (min-width: 1024px) {
+  html[data-style="memphis"] .page-today .today-layout {
+    grid-template-columns: minmax(0, 1.25fr) minmax(280px, .85fr);
+  }
+  html[data-style="pop-art"] .page-today .today-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.35rem;
+  }
+  html[data-style="pop-art"] .page-today .today-primary {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(260px, .85fr);
+    align-items: start;
+    gap: 1rem;
+  }
+  html[data-style="pop-art"] .page-today .today-agenda,
+  html[data-style="pop-art"] .page-today .today-upcoming {
+    margin-bottom: 0;
+  }
+  html[data-style="pop-art"] .page-today .today-secondary {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(220px, .8fr);
+    align-items: start;
+    gap: 1rem;
+  }
+  html[data-style="pop-art"] .page-today .today-recent {
+    grid-row: span 2;
+    margin-bottom: 0;
+  }
+  html[data-style="pop-art"] .page-today .today-topics,
+  html[data-style="pop-art"] .page-today .today-memory {
+    margin-bottom: 0;
+  }
+  html[data-style="clay"] .page-today .today-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  html[data-style="clay"] .page-today .today-primary {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr);
+    align-items: start;
+    gap: 1.1rem;
+  }
+  html[data-style="clay"] .page-today .today-agenda,
+  html[data-style="clay"] .page-today .today-upcoming {
+    margin-bottom: 0;
+  }
+  html[data-style="clay"] .page-today .today-secondary {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(220px, .8fr);
+    align-items: start;
+    gap: 1.1rem;
+  }
+  html[data-style="clay"] .page-today .today-recent {
+    grid-row: span 2;
+    margin-bottom: 0;
+  }
+  html[data-style="clay"] .page-today .today-topics,
+  html[data-style="clay"] .page-today .today-memory {
+    margin-bottom: 0;
+  }
+  html[data-style="swiss"] .page-today .today-layout {
+    grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr);
+  }
+}
+
+@media (min-width: 640px) {
+  html[data-style="memphis"] .page-photos .media-grid-items {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  html[data-style="memphis"] .page-photos .media-tile:nth-child(8n + 1) {
+    grid-column: span 2;
+    aspect-ratio: 2 / 1;
+  }
+  html[data-style="pop-art"] .page-photos .media-grid-items {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  html[data-style="clay"] .page-photos .media-grid-items {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .65rem;
+  }
+  html[data-style="swiss"] .page-photos .media-grid-items {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   2.1 second pass: make the navigation and page rhythm unmistakably distinct.
+   Default/editorial is intentionally not targeted by any rule below.
+   -------------------------------------------------------------------------- */
+
+/* A restrained entrance motion for non-default page compositions. */
+@keyframes homehi-panel-arrive {
+  from { opacity: .72; translate: 0 7px; }
+  to { opacity: 1; translate: 0 0; }
+}
+html[data-style="memphis"] .page-today .today-section,
+html[data-style="memphis"] .page-calendar .calendar-board,
+html[data-style="memphis"] .page-photos .media-grid-group,
+html[data-style="memphis"] .page-tasks .task-section,
+html[data-style="pop-art"] .page-today .today-section,
+html[data-style="pop-art"] .page-calendar .calendar-board,
+html[data-style="pop-art"] .page-photos .media-grid-group,
+html[data-style="pop-art"] .page-tasks .task-section,
+html[data-style="clay"] .page-today .today-section,
+html[data-style="clay"] .page-calendar .calendar-board,
+html[data-style="clay"] .page-photos .media-grid-group,
+html[data-style="clay"] .page-tasks .task-section,
+html[data-style="swiss"] .page-today .today-section,
+html[data-style="swiss"] .page-calendar .calendar-board,
+html[data-style="swiss"] .page-photos .media-grid-group,
+html[data-style="swiss"] .page-tasks .task-section {
+  animation: homehi-panel-arrive .32s cubic-bezier(.2,.7,.2,1) both;
+}
+html[data-style="memphis"] .page-today .today-section:nth-of-type(2),
+html[data-style="pop-art"] .page-today .today-section:nth-of-type(2),
+html[data-style="clay"] .page-today .today-section:nth-of-type(2),
+html[data-style="swiss"] .page-today .today-section:nth-of-type(2) { animation-delay: 35ms; }
+html[data-style="memphis"] .page-today .today-section:nth-of-type(3),
+html[data-style="pop-art"] .page-today .today-section:nth-of-type(3),
+html[data-style="clay"] .page-today .today-section:nth-of-type(3),
+html[data-style="swiss"] .page-today .today-section:nth-of-type(3) { animation-delay: 70ms; }
+
+/* Desktop navigation is part of the theme identity, not a neutral shell. */
+html[data-style="memphis"] .app-sidebar {
+  border-right: 3px solid var(--ink);
+  background:
+    radial-gradient(circle at 94% 13%, color-mix(in srgb, var(--accent) 18%, transparent) 0 32px, transparent 33px),
+    radial-gradient(circle at 8% 72%, color-mix(in srgb, var(--blue) 15%, transparent) 0 24px, transparent 25px),
+    var(--paper);
+  padding-inline: 1.15rem;
+}
+html[data-style="memphis"] .app-sidebar-create {
+  border: 2px solid var(--ink);
+  border-radius: .7rem;
+  box-shadow: 4px 4px 0 var(--ink);
+  font-weight: 850;
+}
+html[data-style="memphis"] .app-nav-group > p {
+  color: var(--accent);
+  font-weight: 900;
+  letter-spacing: .2em;
+}
+html[data-style="memphis"] .app-nav-link {
+  border: 1.5px solid transparent;
+  border-radius: .65rem;
+}
+html[data-style="memphis"] .app-nav-link[aria-current="page"] {
+  border-color: var(--ink);
+  background: var(--lime);
+  box-shadow: 3px 3px 0 var(--ink);
+  color: #211b2b;
+  transform: translate(-1px,-1px);
+}
+html[data-style="memphis"] .app-sidebar-profile {
+  border: 2px solid var(--ink);
+  border-radius: .7rem;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+html[data-style="memphis"] .app-mobile-nav {
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  width: calc(100% - 24px);
+  border: 2px solid var(--ink);
+  border-radius: 1.1rem;
+  background: var(--surface);
+  box-shadow: 5px 5px 0 var(--ink);
+  backdrop-filter: none;
+}
+html[data-style="memphis"] .app-mobile-nav .tabbar-item[data-active="true"] {
+  border: 1.5px solid var(--ink);
+  border-radius: .55rem;
+  background: var(--lime);
+  color: #211b2b;
+}
+html[data-style="memphis"] .app-mobile-nav .tabbar-create {
+  width: 54px;
+  height: 54px;
+  border: 2px solid var(--ink);
+  border-radius: .7rem;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+html[data-style="pop-art"] .app-sidebar {
+  border-right: 4px solid var(--ink);
+  background-color: var(--paper);
+  background-image: radial-gradient(color-mix(in srgb,var(--ink) 9%,transparent) 1px, transparent 1.4px);
+  background-size: 11px 11px;
+}
+html[data-style="pop-art"] .app-sidebar-create {
+  border: 3px solid var(--ink);
+  border-radius: .25rem;
+  background: var(--accent);
+  box-shadow: 5px 5px 0 var(--ink);
+  color: #fff;
+  font-weight: 950;
+  text-transform: uppercase;
+}
+html[data-style="pop-art"] .app-nav-group > p {
+  padding-left: .55rem;
+  border-left: 4px solid var(--accent);
+  color: var(--ink);
+  font-weight: 950;
+  letter-spacing: .12em;
+}
+html[data-style="pop-art"] .app-nav-link {
+  border: 1.5px solid transparent;
+  border-radius: .2rem;
+  font-weight: 700;
+}
+html[data-style="pop-art"] .app-nav-link[aria-current="page"] {
+  border: 2px solid var(--ink);
+  background: var(--lime);
+  box-shadow: 3px 3px 0 var(--ink);
+  color: #171717;
+}
+html[data-style="pop-art"] .app-sidebar-profile {
+  border: 2px solid var(--ink);
+  border-radius: .25rem;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+html[data-style="pop-art"] .app-mobile-nav {
+  border: 3px solid var(--ink);
+  border-radius: .35rem;
+  background: var(--surface);
+  box-shadow: 5px 5px 0 var(--ink);
+  backdrop-filter: none;
+}
+html[data-style="pop-art"] .app-mobile-nav .tabbar-item[data-active="true"] {
+  border-radius: .2rem;
+  background: var(--accent);
+  color: #fff;
+}
+html[data-style="pop-art"] .app-mobile-nav .tabbar-create {
+  border: 3px solid var(--ink);
+  border-radius: .2rem;
+  background: var(--accent);
+  box-shadow: 4px 4px 0 var(--ink);
+  color: #fff;
+}
+
+html[data-style="clay"] .app-sidebar {
+  border-right: 0;
+  background: color-mix(in srgb,var(--paper) 88%,var(--surface));
+  box-shadow: 10px 0 30px color-mix(in srgb,var(--ink) 7%,transparent);
+  padding-inline: 1.25rem;
+}
+html[data-style="clay"] .app-sidebar-create {
+  border: 0;
+  border-radius: 1.2rem;
+  box-shadow: 7px 7px 16px color-mix(in srgb,var(--ink) 12%,transparent),
+    -5px -5px 14px color-mix(in srgb,var(--surface) 90%,transparent);
+}
+html[data-style="clay"] .app-nav-group > p {
+  padding-inline: .8rem;
+  font-size: 9px;
+  letter-spacing: .2em;
+}
+html[data-style="clay"] .app-nav-link {
+  border-radius: 1rem;
+  padding-block: .8rem;
+}
+html[data-style="clay"] .app-nav-link[aria-current="page"] {
+  background: var(--surface);
+  box-shadow: inset 3px 3px 7px color-mix(in srgb,var(--ink) 9%,transparent),
+    inset -3px -3px 7px color-mix(in srgb,var(--surface) 90%,transparent);
+  color: var(--accent);
+}
+html[data-style="clay"] .app-sidebar-profile {
+  border: 0;
+  border-radius: 1.2rem;
+  box-shadow: 6px 6px 15px color-mix(in srgb,var(--ink) 10%,transparent),
+    -5px -5px 14px color-mix(in srgb,var(--surface) 90%,transparent);
+}
+html[data-style="clay"] .app-mobile-nav {
+  width: calc(100% - 32px);
+  height: 70px;
+  border: 0;
+  border-radius: 1.45rem;
+  background: var(--paper);
+  box-shadow: 8px 8px 18px color-mix(in srgb,var(--ink) 12%,transparent),
+    -6px -6px 16px color-mix(in srgb,var(--surface) 90%,transparent);
+  backdrop-filter: none;
+}
+html[data-style="clay"] .app-mobile-nav .tabbar-item[data-active="true"] {
+  background: var(--surface);
+  box-shadow: inset 3px 3px 6px color-mix(in srgb,var(--ink) 9%,transparent),
+    inset -3px -3px 6px color-mix(in srgb,var(--surface) 90%,transparent);
+}
+html[data-style="clay"] .app-mobile-nav .tabbar-create {
+  border: 0;
+  border-radius: 1.1rem;
+  box-shadow: 6px 6px 14px color-mix(in srgb,var(--ink) 13%,transparent),
+    -4px -4px 12px color-mix(in srgb,var(--surface) 90%,transparent);
+}
+
+html[data-style="swiss"] .app-sidebar {
+  border-right: 1px solid var(--ink);
+  background: var(--paper);
+  padding-inline: 1.4rem;
+}
+html[data-style="swiss"] .app-sidebar-create {
+  justify-content: flex-start;
+  border: 1px solid var(--ink);
+  border-radius: .2rem;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: none;
+  padding-inline: .8rem;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+html[data-style="swiss"] .app-nav-group {
+  border-top: 1px solid var(--line-strong);
+  padding-top: .65rem;
+}
+html[data-style="swiss"] .app-nav-group > p {
+  padding-inline: .35rem;
+  font-size: 9px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+html[data-style="swiss"] .app-nav-link {
+  border-radius: 0;
+  border-bottom: 1px solid transparent;
+  padding-inline: .4rem;
+  font-size: 12px;
+}
+html[data-style="swiss"] .app-nav-link[aria-current="page"] {
+  border-bottom-color: var(--accent);
+  background: transparent;
+  color: var(--accent);
+}
+html[data-style="swiss"] .app-sidebar-profile {
+  border: 0;
+  border-top: 2px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  padding-inline: .25rem;
+}
+html[data-style="swiss"] .app-mobile-nav {
+  width: 100%;
+  max-width: none;
+  bottom: 0;
+  height: calc(68px + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  border: 0;
+  border-top: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+html[data-style="swiss"] .app-mobile-nav .tabbar-item {
+  border-radius: 0;
+}
+html[data-style="swiss"] .app-mobile-nav .tabbar-item[data-active="true"] {
+  background: transparent;
+  color: var(--accent);
+  box-shadow: inset 0 -3px var(--accent);
+}
+html[data-style="swiss"] .app-mobile-nav .tabbar-create {
+  width: 48px;
+  height: 48px;
+  margin-top: -9px;
+  border-radius: .15rem;
+  background: var(--accent);
+  box-shadow: none;
+}
+
+/* The non-default themes use different density and hierarchy for the main modules. */
+html[data-style="memphis"] .page-today .today-primary,
+html[data-style="memphis"] .page-today .today-secondary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1.35rem;
+}
+html[data-style="memphis"] .page-today .today-section { margin-bottom: 0; }
+html[data-style="memphis"] .page-today .today-agenda { order: 0; }
+html[data-style="memphis"] .page-today .today-upcoming { order: 1; }
+html[data-style="memphis"] .page-today .today-recent { order: 0; }
+html[data-style="memphis"] .page-today .today-topics { order: 1; }
+html[data-style="memphis"] .page-today .today-memory { order: 2; }
+
+html[data-style="pop-art"] .page-today .today-layout {
+  gap: 1.1rem;
+}
+html[data-style="pop-art"] .page-today .today-primary,
+html[data-style="pop-art"] .page-today .today-secondary {
+  align-content: start;
+}
+html[data-style="pop-art"] .page-today .today-agenda .card {
+  min-height: 240px;
+}
+html[data-style="pop-art"] .page-today .today-upcoming .card {
+  min-height: 150px;
+}
+html[data-style="pop-art"] .page-today .today-recent .entry-card {
+  border: 3px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+html[data-style="clay"] .page-today .today-primary,
+html[data-style="clay"] .page-today .today-secondary {
+  align-content: start;
+}
+html[data-style="clay"] .page-today .today-agenda .card,
+html[data-style="clay"] .page-today .today-upcoming .card {
+  padding: .35rem;
+}
+html[data-style="clay"] .page-today .today-section h2 {
+  padding-left: .35rem;
+  font-weight: 750;
+}
+html[data-style="swiss"] .page-today .today-section {
+  margin-bottom: 1.5rem;
+}
+html[data-style="swiss"] .page-today .today-section h2 {
+  display: flex;
+  align-items: center;
+  padding-bottom: .65rem;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+/* Calendar variations shift from a soft planner to a graphic board or index. */
+html[data-style="memphis"] .page-calendar .calendar-weekdays span {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .12em;
+}
+html[data-style="memphis"] .page-calendar .calendar-day-cell {
+  min-height: 76px;
+  padding: .45rem;
+  transition: transform .16s, background .16s;
+}
+html[data-style="memphis"] .page-calendar .calendar-day-cell:active {
+  transform: translate(2px,2px);
+}
+html[data-style="pop-art"] .page-calendar .calendar-day-cell {
+  min-height: 74px;
+  padding: .4rem;
+}
+html[data-style="pop-art"] .page-calendar .calendar-day-cell > span:first-child {
+  width: 28px;
+  height: 28px;
+  border-radius: .2rem;
+  background: var(--lime);
+  color: var(--ink);
+  font-weight: 950;
+}
+html[data-style="clay"] .page-calendar .calendar-day-cell {
+  min-height: 74px;
+  padding: .55rem .35rem;
+  box-shadow: inset 1px 1px 4px color-mix(in srgb,var(--ink) 7%,transparent);
+}
+html[data-style="swiss"] .page-calendar .calendar-day-cell {
+  min-height: 88px;
+  padding: .4rem;
+}
+html[data-style="swiss"] .page-calendar .calendar-weekdays span {
+  text-align: left;
+  padding-left: .45rem;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .16em;
+}
+
+/* Photo wall density and rhythm differ by theme. */
+html[data-style="memphis"] .page-photos .media-grid-items {
+  grid-auto-flow: dense;
+}
+html[data-style="memphis"] .page-photos .media-grid-items .media-tile:nth-child(9n + 3) {
+  grid-row: span 2;
+  aspect-ratio: auto;
+}
+html[data-style="pop-art"] .page-photos .media-grid-items {
+  grid-auto-flow: dense;
+}
+html[data-style="pop-art"] .page-photos .media-grid-items .media-tile:nth-child(7n + 1) {
+  grid-column: span 2;
+  aspect-ratio: 2 / 1;
+}
+html[data-style="clay"] .page-photos .media-grid-items .media-tile {
+  border-radius: 1.45rem;
+}
+html[data-style="clay"] .page-photos .media-grid-items .media-tile:nth-child(6n + 2) {
+  transform: translateY(.6rem);
+  margin-bottom: .6rem;
+}
+html[data-style="swiss"] .page-photos .media-grid-group > h2 {
+  padding-bottom: .5rem;
+  border-bottom: 1px solid var(--ink);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+
+/* Tasks are boards in the expressive themes and an indexed list in Swiss. */
+html[data-style="memphis"] .page-tasks .task-section h2 {
+  display: inline-flex;
+  padding: .4rem .65rem;
+  border: 2px solid var(--ink);
+  border-radius: .4rem;
+  background: var(--lime);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: #211b2b;
+}
+html[data-style="pop-art"] .page-tasks .task-section h2 {
+  display: inline-flex;
+  padding: .35rem .6rem;
+  border: 2px solid var(--ink);
+  background: var(--accent);
+  box-shadow: 3px 3px 0 var(--ink);
+  color: #fff;
+}
+html[data-style="clay"] .page-tasks .task-section h2 {
+  padding-left: .75rem;
+  font-size: 13px;
+}
+html[data-style="swiss"] .page-tasks .task-section h2 {
+  padding-bottom: .5rem;
+  border-bottom: 1px solid var(--ink);
+  font-size: 10px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+html[data-style="swiss"] .page-tasks .task-list {
+  background: transparent;
+}
+html[data-style="swiss"] .page-tasks .task-row {
+  padding-inline: .5rem;
+}
+
+/* Different image and member presentations without touching their data or links. */
+html[data-style="memphis"] .page-profiles .profile-card {
+  min-height: 112px;
+  align-items: flex-start;
+}
+html[data-style="pop-art"] .page-profiles .profile-card {
+  min-height: 118px;
+  align-items: center;
+}
+html[data-style="clay"] .page-profiles .profile-card {
+  min-height: 104px;
+  padding: 1rem;
+}
+html[data-style="swiss"] .page-profiles section > .profile-grid .profile-card {
+  min-height: 72px;
+  padding-inline: .5rem;
+}
+
+/* Deliberate tap states for cards, media tiles and navigation destinations. */
+html[data-style="memphis"] .app-nav-link:active,
+html[data-style="memphis"] .page-tasks .task-row:active,
+html[data-style="memphis"] .page-profiles .profile-card:active {
+  transform: translate(2px,2px);
+}
+html[data-style="pop-art"] .app-nav-link:active,
+html[data-style="pop-art"] .page-tasks .task-row:active,
+html[data-style="pop-art"] .page-profiles .profile-card:active {
+  transform: translate(3px,3px);
+}
+html[data-style="clay"] .app-nav-link:active,
+html[data-style="clay"] .page-tasks .task-row:active,
+html[data-style="clay"] .page-profiles .profile-card:active {
+  transform: scale(.985);
+  filter: saturate(.94);
+}
+html[data-style="swiss"] .app-nav-link:active,
+html[data-style="swiss"] .page-tasks .task-row:active,
+html[data-style="swiss"] .page-profiles .profile-card:active {
+  color: var(--accent);
+}
+
+
+/* ==========================================================================
+   HomeHi 2.1.1 — usability and design-system quality pass
+   The default/editorial baseline remains intentionally untouched.
+   ========================================================================== */
+
+/* Secondary surfaces must carry the same material language as primary cards. */
+html[data-style="memphis"] .sheet,
+html[data-style="memphis"] .stat-tile {
+  border: 2px solid var(--ink);
+  border-radius: .85rem;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+html[data-style="memphis"] .empty-illustration {
+  border: 1.5px dashed var(--ink);
+  border-radius: .85rem;
+}
+
+html[data-style="pop-art"] .sheet,
+html[data-style="pop-art"] .stat-tile {
+  border: 3px solid var(--ink);
+  border-radius: .35rem;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+html[data-style="pop-art"] .empty-illustration {
+  border: 2px solid var(--ink);
+  border-radius: .35rem;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+html[data-style="clay"] .sheet,
+html[data-style="clay"] .stat-tile {
+  border: 1px solid color-mix(in srgb, var(--surface) 55%, var(--line));
+  border-radius: 1.45rem;
+  box-shadow: var(--shadow-card);
+}
+html[data-style="clay"] .empty-illustration {
+  border: 1px solid color-mix(in srgb, var(--surface) 55%, var(--line));
+  border-radius: 1.4rem;
+  box-shadow: inset 3px 3px 8px color-mix(in srgb, var(--ink) 7%, transparent),
+    inset -3px -3px 8px color-mix(in srgb, var(--surface) 92%, transparent);
+}
+
+html[data-style="swiss"] .sheet,
+html[data-style="swiss"] .stat-tile {
+  border: 1px solid var(--line-strong);
+  border-radius: .35rem;
+  box-shadow: none;
+}
+html[data-style="swiss"] .empty-illustration {
+  border: 1px dashed var(--line-strong);
+  border-radius: .35rem;
+  box-shadow: none;
+}
+
+/* Form hierarchy follows each theme instead of falling back to neutral labels. */
+html[data-style="memphis"] .label,
+html[data-style="pop-art"] .label {
+  color: var(--ink);
+  font-weight: 850;
+  letter-spacing: .045em;
+}
+html[data-style="clay"] .label {
+  padding-inline: .25rem;
+  font-weight: 700;
+}
+html[data-style="swiss"] .label {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+html[data-style="memphis"] .field:focus,
+html[data-style="pop-art"] .field:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+html[data-style="clay"] .field:focus {
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+  box-shadow: inset 2px 2px 5px color-mix(in srgb, var(--ink) 8%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+html[data-style="swiss"] .field:focus {
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 var(--accent);
+}
+html[data-style="memphis"] .field[aria-invalid="true"],
+html[data-style="pop-art"] .field[aria-invalid="true"],
+html[data-style="clay"] .field[aria-invalid="true"],
+html[data-style="swiss"] .field[aria-invalid="true"] {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 14%, transparent);
+}
+
+/* Keep high-contrast text paired with the selected accent surface in both modes. */
+html[data-style="pop-art"] .app-sidebar-create,
+html[data-style="pop-art"] .app-mobile-nav .tabbar-item[data-active="true"],
+html[data-style="pop-art"] .app-mobile-nav .tabbar-create,
+html[data-style="pop-art"] .page-calendar .calendar-day-cell[aria-current="date"],
+html[data-style="pop-art"] .page-tasks .task-section h2 {
+  color: var(--accent-ink) !important;
+}
+
+/* Theme-specific keyboard focus is visible on links, controls and card-like actions. */
+html[data-style="memphis"] :is(
+  .btn, .icon-btn, .chip, .field, .select-inline, .app-nav-link, .tabbar-item,
+  .tabbar-create, .media-tile, .album-cover, .profile-card, .topic-card, .task-complete-button
+):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--lime) 72%, transparent);
+}
+html[data-style="pop-art"] :is(
+  .btn, .icon-btn, .chip, .field, .select-inline, .app-nav-link, .tabbar-item,
+  .tabbar-create, .media-tile, .album-cover, .profile-card, .topic-card, .task-complete-button
+):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--lime) 72%, transparent);
+}
+html[data-style="clay"] :is(
+  .btn, .icon-btn, .chip, .field, .select-inline, .app-nav-link, .tabbar-item,
+  .tabbar-create, .media-tile, .album-cover, .profile-card, .topic-card, .task-complete-button
+):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+html[data-style="swiss"] :is(
+  .btn, .icon-btn, .chip, .field, .select-inline, .app-nav-link, .tabbar-item,
+  .tabbar-create, .media-tile, .album-cover, .profile-card, .topic-card, .task-complete-button
+):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+/* Touch targets are enlarged only where a pointer is coarse; desktop density stays intact. */
+@media (pointer: coarse) {
+  html[data-style="memphis"] .btn-sm,
+  html[data-style="pop-art"] .btn-sm,
+  html[data-style="clay"] .btn-sm,
+  html[data-style="swiss"] .btn-sm {
+    min-height: 40px;
+  }
+  html[data-style="memphis"] .icon-btn,
+  html[data-style="pop-art"] .icon-btn,
+  html[data-style="clay"] .icon-btn,
+  html[data-style="swiss"] .icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  html[data-style="memphis"] .chip,
+  html[data-style="pop-art"] .chip,
+  html[data-style="clay"] .chip,
+  html[data-style="swiss"] .chip {
+    min-height: 38px;
+  }
+}
+html[data-style="memphis"] .app-mobile-nav .tabbar-item,
+html[data-style="pop-art"] .app-mobile-nav .tabbar-item,
+html[data-style="clay"] .app-mobile-nav .tabbar-item,
+html[data-style="swiss"] .app-mobile-nav .tabbar-item {
+  min-height: 44px;
+}
+
+/* Hover lift is reserved for precise pointers; press feedback remains immediate on touch. */
+@media (hover: hover) and (pointer: fine) {
+  html[data-style="memphis"] .btn-primary:not(:disabled):hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  html[data-style="pop-art"] .btn-primary:not(:disabled):hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0 var(--ink);
+  }
+  html[data-style="clay"] :is(.btn, .icon-btn):not(:disabled):hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+  }
+  html[data-style="swiss"] .btn:not(.btn-primary):not(:disabled):hover {
+    border-color: var(--ink);
+    background: var(--raised);
+  }
+}
+
+/* High-contrast mode keeps focus and invalid states legible over decorative materials. */
+@media (forced-colors: active) {
+  html[data-style="memphis"] :is(
+    .btn, .icon-btn, .chip, .field, .select-inline, .app-nav-link, .tabbar-item,
+    .tabbar-create, .media-tile, .album-cover, .profile-card, .topic-card, .task-complete-button
+  ):focus-visible,
+  html[data-style="pop-art"] :is(
+    .btn, .icon-btn, .chip, .field, .select-inline, .app-nav-link, .tabbar-item,
+    .tabbar-create, .media-tile, .album-cover, .profile-card, .topic-card, .task-complete-button
+  ):focus-visible,
+  html[data-style="clay"] :is(
+    .btn, .icon-btn, .chip, .field, .select-inline, .app-nav-link, .tabbar-item,
+    .tabbar-create, .media-tile, .album-cover, .profile-card, .topic-card, .task-complete-button
+  ):focus-visible,
+  html[data-style="swiss"] :is(
+    .btn, .icon-btn, .chip, .field, .select-inline, .app-nav-link, .tabbar-item,
+    .tabbar-create, .media-tile, .album-cover, .profile-card, .topic-card, .task-complete-button
+  ):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+    box-shadow: none;
+  }
+}

@@ -43,14 +43,14 @@ export function MediaGrid({
   }
 
   return (
-    <div className="space-y-7">
+    <div className="media-grid space-y-7">
       {groups.map((group) => (
-        <section key={group.label} className="[content-visibility:auto] [contain-intrinsic-size:auto_320px]">
+        <section key={group.label} className="media-grid-group [content-visibility:auto] [contain-intrinsic-size:auto_320px]">
           <h2 className="mb-2.5 flex items-baseline gap-2 text-[12px] font-semibold text-muted">
             {group.label}
             <span className="font-normal text-faint">{group.items.length}</span>
           </h2>
-          <div className="grid grid-cols-3 gap-1 sm:grid-cols-4 sm:gap-1.5">
+          <div className="media-grid-items grid grid-cols-3 gap-1 sm:grid-cols-4 sm:gap-1.5">
             {group.items.map((item) => (
               <Link
                 key={item.id}

@@ -53,7 +53,7 @@ export default async function ProfilesPage() {
     return (
       <Link
         href={`/profiles/${profile.id}`}
-        className="card flex items-center gap-3 p-3.5 transition hover:border-line-strong sm:gap-4 sm:p-4"
+        className="profile-card card flex items-center gap-3 p-3.5 transition hover:border-line-strong sm:gap-4 sm:p-4"
       >
         <Avatar name={profile.name} src={avatarUrl} size={52} />
         <div className="min-w-0 flex-1">
@@ -87,7 +87,7 @@ export default async function ProfilesPage() {
   }
 
   return (
-    <div>
+    <div className="page-profiles">
       <PageHeader
         title="成员与好友"
         eyebrow="Our people"
@@ -116,7 +116,7 @@ export default async function ProfilesPage() {
               <h2 className="mb-2.5 text-[13px] font-semibold">
                 家人 <span className="font-normal text-faint">{people.length}</span>
               </h2>
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="profile-grid grid gap-2 sm:grid-cols-2">
                 {people.map((profile) => (
                   <ProfileCard key={profile.id} profile={profile} />
                 ))}
@@ -129,7 +129,7 @@ export default async function ProfilesPage() {
               <h2 className="mb-2.5 text-[13px] font-semibold">
                 好友 <span className="font-normal text-faint">{friends.length}</span>
               </h2>
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="profile-grid grid gap-2 sm:grid-cols-2">
                 {friends.map((profile) => (
                   <ProfileCard key={profile.id} profile={profile} />
                 ))}
@@ -142,7 +142,7 @@ export default async function ProfilesPage() {
               <h2 className="mb-2.5 text-[13px] font-semibold">
                 宠物 <span className="font-normal text-faint">{pets.length}</span>
               </h2>
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="profile-grid grid gap-2 sm:grid-cols-2">
                 {pets.map((profile) => (
                   <ProfileCard key={profile.id} profile={profile} />
                 ))}

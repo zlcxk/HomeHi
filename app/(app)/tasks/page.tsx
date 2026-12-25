@@ -38,11 +38,11 @@ function TaskRow({
   done?: boolean;
 }) {
   return (
-    <div className="task-row group flex items-start gap-3 px-4 py-3.5">
+    <div className="task-row group flex items-start gap-3 px-4 py-3.5" data-done={done ? "true" : "false"}>
       <form action={toggleTaskAction} className="pt-0.5">
         <input type="hidden" name="id" value={task.id} />
         <SubmitButton
-          className={`flex h-[22px] w-[22px] items-center justify-center rounded-full border transition ${
+          className={`task-complete-button flex h-[22px] w-[22px] items-center justify-center rounded-full border transition ${
             done
               ? "border-sage bg-sage text-white"
               : "border-line-strong text-transparent hover:border-sage hover:text-sage"
@@ -142,7 +142,7 @@ function TaskSection({
 }) {
   if (tasks.length === 0) return null;
   return (
-    <section className="mb-7">
+    <section className="task-section mb-7">
       <div className="mb-2.5 flex items-baseline justify-between">
         <h2 className="text-[13px] font-semibold">
           {title}
@@ -150,7 +150,7 @@ function TaskSection({
         </h2>
         {hint ? <span className="text-[10.5px] text-faint">{hint}</span> : null}
       </div>
-      <div className="card divide-y divide-line overflow-hidden">
+      <div className="card task-list divide-y divide-line overflow-hidden">
         {tasks.map((task) => (
           <TaskRow
             key={task.id}
@@ -219,7 +219,7 @@ export default async function TasksPage() {
     overdue.length === 0 && today.length === 0 && upcoming.length === 0 && someday.length === 0;
 
   return (
-    <div>
+    <div className="page-tasks">
       <PageHeader
         title="待办"
         eyebrow="Things to do"
@@ -249,16 +249,18 @@ export default async function TasksPage() {
         />
       ) : (
         <>
-          <TaskSection
-            title="已过期"
-            hint="还没完成"
-            tasks={overdue}
-            timezone={timezone}
-            names={names}
-          />
-          <TaskSection title="今天" tasks={today} timezone={timezone} names={names} />
-          <TaskSection title="接下来" tasks={upcoming} timezone={timezone} names={names} />
-          <TaskSection title="想到再说" hint="没有截止时间" tasks={someday} timezone={timezone} names={names} />
+          <div className="task-sections">
+            <TaskSection
+              title="已过期"
+              hint="还没完成"
+              tasks={overdue}
+              timezone={timezone}
+              names={names}
+            />
+            <TaskSection title="今天" tasks={today} timezone={timezone} names={names} />
+            <TaskSection title="接下来" tasks={upcoming} timezone={timezone} names={names} />
+            <TaskSection title="想到再说" hint="没有截止时间" tasks={someday} timezone={timezone} names={names} />
+          </div>
         </>
       )}
 

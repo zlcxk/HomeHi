@@ -41,7 +41,7 @@ export default async function PhotosPage({
   const filtered = view !== "all";
 
   return (
-    <div>
+    <div className="page-photos">
       <PageHeader
         title="照片"
         eyebrow="The family album"
@@ -58,9 +58,9 @@ export default async function PhotosPage({
       />
 
       {albums.length > 0 ? (
-        <section className="mb-8">
+        <section className="photo-albums-section mb-8">
           <h2 className="mb-2.5 text-[13px] font-semibold">相册</h2>
-          <div className="-mx-4 flex gap-2.5 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="photo-album-strip -mx-4 flex gap-2.5 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {albums.map((album) => {
               const cover = album.media[0]?.media;
               return (
