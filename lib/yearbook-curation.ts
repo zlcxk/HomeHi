@@ -288,14 +288,17 @@ export function curateYearbook(input: YearbookCurationInput): YearbookSnapshot {
   const profiles = input.profiles
     .map((profile) => {
       const stats = profileStats.get(profile.id) ?? { momentCount: 0, mediaIds: [] };
-      const associatedMedia = unique(stats.mediaIds).filter((id) => mediaById.has(id));
+      const associatedMedia = unique(stats.mediaIds)
+        .map((id) => mediaById.get(id))
+        .filter((item) => Boolean(item));
+      const associatedPhotos = associatedMedia.filter((item) => item?.mediaType === "IMAGE");
       return {
         id: profile.id,
         name: profile.name,
         profileType: profile.profileType,
         momentCount: stats.momentCount,
-        photoCount: associatedMedia.length,
-        coverMediaId: associatedMedia[0] ?? null,
+        photoCount: associatedPhotos.length,
+        coverMediaId: associatedMedia[0]?.id ?? null,
       };
     })
     .filter((profile) => profile.momentCount > 0 || profile.photoCount > 0)
@@ -370,7 +373,8 @@ export function finalizeYearbookSnapshot(
   }
   const profiles = snapshot.profiles.map((profile) => {
     const ids = unique(profileMedia.get(profile.id) ?? []).filter((id) => mediaIds.has(id));
-    return { ...profile, photoCount: ids.length, coverMediaId: ids[0] ?? null };
+    const photoCount = ids.filter((id) => mediaById.get(id)?.mediaType === "IMAGE").length;
+    return { ...profile, photoCount, coverMediaId: ids[0] ?? null };
   });
   const coverMediaId =
     snapshot.coverMediaId && mediaIds.has(snapshot.coverMediaId)
