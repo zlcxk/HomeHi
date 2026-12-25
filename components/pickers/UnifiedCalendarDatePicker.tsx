@@ -36,7 +36,7 @@ function dateString(value: SolarYmd): string {
 }
 
 function parseDate(value: string): SolarYmd | null {
-  const match = /^(\\d{4})-(\\d{2})-(\\d{2})/.exec(value);
+  const match = /^(\d{4})-(\d{2})-(\d{2})(?:$|T)/.exec(value);
   if (!match) return null;
   const [, yearText, monthText, dayText] = match;
   const year = Number(yearText);
@@ -395,7 +395,7 @@ export function UnifiedCalendarDatePicker({
         <div
           className="date-picker-overlay"
           role="presentation"
-          onMouseDown={(event) => {
+          onClick={(event) => {
             if (event.target === event.currentTarget) setOpen(false);
           }}
         >
