@@ -3,7 +3,7 @@ export type YearbookMedia = {
   mediaType: "IMAGE" | "VIDEO";
   date: string;
   month: number;
-  thumbUrl: string;
+  thumbUrl: string | null;
   caption: string | null;
   favorite: boolean;
 };
