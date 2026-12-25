@@ -5,6 +5,7 @@ import {
   type YearbookCurationInput,
   type YearbookMediaCandidate,
 } from "@/lib/yearbook-curation";
+import { canFinalizeYearbook } from "@/lib/yearbook-policy";
 
 function media(
   id: string,
@@ -46,6 +47,22 @@ function input(overrides: Partial<YearbookCurationInput> = {}): YearbookCuration
     ...overrides,
   };
 }
+
+describe("yearbook finalization window", () => {
+  it("keeps the current calendar year in preview mode", () => {
+    expect(canFinalizeYearbook(2026, 2026)).toBe(false);
+  });
+
+  it("allows finalization from January 1 of the following year", () => {
+    expect(canFinalizeYearbook(2026, 2027)).toBe(true);
+  });
+
+  it("does not allow future years or invalid year values", () => {
+    expect(canFinalizeYearbook(2027, 2026)).toBe(false);
+    expect(canFinalizeYearbook(1999, 2026)).toBe(false);
+    expect(canFinalizeYearbook(2026.5, 2027)).toBe(false);
+  });
+});
 
 describe("yearbook auto curation", () => {
   it("creates twelve month chapters and keeps each month balanced", () => {
