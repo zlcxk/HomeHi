@@ -75,6 +75,7 @@ export function UnifiedCalendarDatePicker({
   className = "",
   placeholder = "选择日期",
   disabled = false,
+  required = false,
   triggerId,
 }: {
   mode: CalendarDateMode;
@@ -89,6 +90,7 @@ export function UnifiedCalendarDatePicker({
   className?: string;
   placeholder?: string;
   disabled?: boolean;
+  required?: boolean;
   triggerId?: string;
 }) {
   const currentYear = new Date().getFullYear();
@@ -557,6 +559,7 @@ export function UnifiedCalendarDatePicker({
         className="date-picker-trigger"
         aria-haspopup="dialog"
         aria-expanded={open}
+        aria-required={required || undefined}
         disabled={disabled}
         onClick={() => setOpen(true)}
       >
