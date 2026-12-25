@@ -110,6 +110,7 @@ export type YearbookCurationInput = {
   profiles: YearbookProfileCandidate[];
   photoCount: number;
   videoCount: number;
+  entryCount: number;
   completedTasks: number;
   visitedPlaces: number;
 };
@@ -332,7 +333,7 @@ export function curateYearbook(input: YearbookCurationInput): YearbookSnapshot {
     counts: {
       photos: input.photoCount,
       videos: input.videoCount,
-      entries: input.entries.length,
+      entries: input.entryCount,
       calendarEvents: input.events.length,
       completedTasks: input.completedTasks,
       visitedPlaces: input.visitedPlaces,
@@ -371,7 +372,10 @@ export function finalizeYearbookSnapshot(
     const ids = unique(profileMedia.get(profile.id) ?? []).filter((id) => mediaIds.has(id));
     return { ...profile, photoCount: ids.length, coverMediaId: ids[0] ?? null };
   });
-  const coverMediaId = media[0]?.id ?? null;
+  const coverMediaId =
+    snapshot.coverMediaId && mediaIds.has(snapshot.coverMediaId)
+      ? snapshot.coverMediaId
+      : media[0]?.id ?? null;
   return {
     ...snapshot,
     title: title.trim().slice(0, 64) || snapshot.title,
