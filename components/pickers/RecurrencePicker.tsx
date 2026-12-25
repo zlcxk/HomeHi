@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Repeat } from "lucide-react";
 import { RECURRENCE_OPTIONS } from "@/lib/constants";
+import { DatePickerField } from "@/components/pickers/DatePickerField";
 
 export function RecurrencePicker({
   initialType = "NONE",
@@ -65,12 +66,12 @@ export function RecurrencePicker({
             <label className="label" htmlFor="recurrence-until">
               结束于
             </label>
-            <input
+            <DatePickerField
               id="recurrence-until"
               name="recurrenceUntil"
-              type="date"
               defaultValue={initialUntil}
-              className="field"
+              placeholder="选择重复结束日期"
+              allowClear
             />
           </div>
         </div>
