@@ -57,10 +57,6 @@ function solarMonthDays(year: number, month: number): number {
   return new Date(Date.UTC(year, month, 0)).getUTCDate();
 }
 
-function monthName(value: number): string {
-  return `${value < 0 ? "闰" : ""}${MONTH_NAMES[Math.abs(value) - 1] ?? ""}`;
-}
-
 export function UnifiedCalendarDatePicker({
   mode,
   onModeChange,
@@ -137,6 +133,8 @@ export function UnifiedCalendarDatePicker({
         setLunarYear(lunar.getYear());
         setLunarMonth(lunar.getMonth());
         setLunarDay(lunar.getDay());
+        setLunarViewYear(lunar.getYear());
+        setLunarViewMonth(lunar.getMonth());
       }
     }
     lastMode.current = mode;
@@ -214,8 +212,8 @@ export function UnifiedCalendarDatePicker({
     },
   );
   const years = Array.from(
-    { length: Math.max(1, Math.max(to, lunarYear, solarView.year) - Math.min(from, lunarYear, solarView.year) + 1) },
-    (_, index) => Math.max(from, Math.min(lunarYear, solarView.year)) + index,
+    { length: Math.max(1, Math.max(to, lunarViewYear, solarView.year) - Math.min(from, lunarViewYear, solarView.year) + 1) },
+    (_, index) => Math.max(from, Math.min(lunarViewYear, solarView.year)) + index,
   ).reverse();
 
   function selectSolarDay(day: number) {
@@ -337,7 +335,7 @@ export function UnifiedCalendarDatePicker({
               <select
                 aria-label="农历月份"
                 className="field min-w-0 px-2 py-1.5 text-[12px]"
-                value={lunarMonth}
+                value={lunarViewMonth}
                 onChange={(event) => changeLunarMonth(Number(event.target.value))}
                 disabled={!lunarApi || lunarMonths.length === 0}
               >
