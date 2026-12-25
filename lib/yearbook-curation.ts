@@ -305,8 +305,7 @@ export function curateYearbook(input: YearbookCurationInput): YearbookSnapshot {
     .filter((profile) => profile.momentCount > 0 || profile.photoCount > 0)
     .sort(
       (a, b) =>
-        b.momentCount - a.momentCount ||
-        b.photoCount - a.photoCount ||
+        a.profileType.localeCompare(b.profileType) ||
         a.name.localeCompare(b.name),
     );
 
