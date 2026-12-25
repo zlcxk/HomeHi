@@ -278,7 +278,7 @@ export function curateYearbook(input: YearbookCurationInput): YearbookSnapshot {
     string,
     { momentCount: number; mediaIds: string[] }
   >();
-  for (const highlight of rawHighlights.map(({ item }) => item)) {
+  for (const highlight of highlights) {
     for (const profileId of highlight.profileIds) {
       const current = profileStats.get(profileId) ?? { momentCount: 0, mediaIds: [] };
       current.momentCount += 1;
