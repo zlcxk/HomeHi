@@ -273,6 +273,7 @@ export async function buildYearbookDraft(
     profiles: profiles.map(({ id, name, profileType }) => ({ id, name, profileType })),
     photoCount,
     videoCount,
+    entryCount,
     completedTasks,
     visitedPlaces,
   });
