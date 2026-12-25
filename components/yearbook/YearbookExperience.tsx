@@ -265,7 +265,7 @@ export function YearbookExperience({
         <StatCard icon={<Film size={16} />} value={snapshot.counts.videos} label="视频记录" />
         <StatCard icon={<BookHeart size={16} />} value={snapshot.counts.entries} label="生活记录" />
         <StatCard icon={<CalendarDays size={16} />} value={snapshot.counts.calendarEvents} label="日历时刻" />
-        <StatCard icon={<Check size={16} />} value={snapshot.counts.completedTasks} label="完成的待办" />
+        <StatCard icon={<Check size={16} />} value={snapshot.counts.completedTasks} label="待办完成次数" />
         <StatCard icon={<MapPin size={16} />} value={snapshot.counts.visitedPlaces} label="旅行打卡" />
       </section>
 
@@ -438,7 +438,7 @@ export function YearbookExperience({
                   onClick={() => (editing && !saved ? toggleMedia(item.id) : undefined)}
                   disabled={!editing || saved}
                   aria-pressed={selected}
-                  aria-label={`${selected ? "保留" : "移除"}${item.mediaType === "VIDEO" ? "视频" : "照片"} ${item.caption || item.date}`}
+                  aria-label={`${selected ? "从年度回忆中移除" : "恢复到年度回忆"}${item.mediaType === "VIDEO" ? "视频" : "照片"} ${item.caption || item.date}`}
                   className={`group relative aspect-square overflow-hidden rounded-xl bg-raised text-left outline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${selected ? "" : "opacity-35"} ${editing ? "cursor-pointer" : "cursor-default"}`}
                 >
                   {item.thumbUrl ? (
