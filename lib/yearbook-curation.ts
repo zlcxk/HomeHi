@@ -355,6 +355,7 @@ export function finalizeYearbookSnapshot(
   const selected = new Set(selectedMediaIds.filter((id) => allowed.has(id)));
   const media = snapshot.media.filter((item) => selected.has(item.id));
   const mediaIds = new Set(media.map((item) => item.id));
+  const mediaById = new Map(media.map((item) => [item.id, item]));
   const highlights = snapshot.highlights.map((item) => ({
     ...item,
     mediaIds: item.mediaIds.filter((id) => mediaIds.has(id)),
