@@ -61,10 +61,13 @@ export function YearbookExperience({
 
   const slides: Slide[] = [
     { kind: "cover" },
-    ...snapshot.months.map((item) => ({ kind: "month" as const, month: item.month })),
+    ...snapshot.months
+      .filter((item) => item.mediaIds.length > 0 || item.highlightCount > 0)
+      .map((item) => ({ kind: "month" as const, month: item.month })),
     { kind: "closing" },
   ];
-  const currentSlide = slides[Math.min(slideIndex, slides.length - 1)] ?? slides[0];
+  const displayIndex = Math.min(slideIndex, slides.length - 1);
+  const currentSlide = slides[displayIndex] ?? slides[0];
   const mediaById = useMemo(
     () => new Map(snapshot.media.map((item) => [item.id, item])),
     [snapshot.media],
@@ -91,7 +94,7 @@ export function YearbookExperience({
     snapshot.counts.visitedPlaces > 0;
 
   function moveSlide(direction: -1 | 1) {
-    setSlideIndex((index) => Math.max(0, Math.min(slides.length - 1, index + direction)));
+    setSlideIndex(Math.max(0, Math.min(slides.length - 1, displayIndex + direction)));
   }
 
   function toggleMedia(id: string) {
@@ -164,11 +167,11 @@ export function YearbookExperience({
           </div>
 
           <div className="max-w-[680px]">
-            <div className="mb-5 flex gap-1" aria-label={`第 ${slideIndex + 1} 页，共 ${slides.length} 页`}>
+            <div className="mb-5 flex gap-1" aria-label={`第 ${displayIndex + 1} 页，共 ${slides.length} 页`}>
               {slides.map((slide, index) => (
                 <span
                   key={slide.kind === "month" ? `month-${slide.month}` : slide.kind}
-                  className={`h-1 flex-1 rounded-full ${index <= slideIndex ? "bg-white" : "bg-white/35"}`}
+                  className={`h-1 flex-1 rounded-full ${index <= displayIndex ? "bg-white" : "bg-white/35"}`}
                 />
               ))}
             </div>
@@ -235,19 +238,19 @@ export function YearbookExperience({
             <button
               type="button"
               onClick={() => moveSlide(-1)}
-              disabled={slideIndex === 0}
+              disabled={displayIndex === 0}
               className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/30 bg-black/20 px-4 text-[12px] text-white transition hover:bg-white/15 disabled:opacity-35"
               aria-label="上一页"
             >
               <ArrowLeft size={15} /> 上一页
             </button>
             <span className="text-[11px] tabular-nums text-white/70">
-              {slideIndex + 1} / {slides.length}
+              {displayIndex + 1} / {slides.length}
             </span>
             <button
               type="button"
               onClick={() => moveSlide(1)}
-              disabled={slideIndex === slides.length - 1}
+              disabled={displayIndex === slides.length - 1}
               className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/30 bg-white px-4 text-[12px] font-semibold text-stone-900 transition hover:bg-white/90 disabled:opacity-35"
               aria-label="下一页"
             >
@@ -286,7 +289,10 @@ export function YearbookExperience({
                 key={month.month}
                 type="button"
                 onClick={() => {
-                  setSlideIndex(month.month);
+                  const index = slides.findIndex(
+                    (slide) => slide.kind === "month" && slide.month === month.month,
+                  );
+                  if (index >= 0) setSlideIndex(index);
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
                 className="group overflow-hidden rounded-2xl border border-line bg-surface text-left transition hover:-translate-y-0.5 hover:border-line-strong hover:shadow-sm"
