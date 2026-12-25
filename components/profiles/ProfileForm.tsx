@@ -5,8 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { saveProfileAction } from "@/app/actions/profiles";
 import { MediaUploader } from "@/components/MediaUploader";
-import type { LunarInitial } from "@/components/pickers/LunarDatePicker";
-import { UnifiedCalendarDatePicker } from "@/components/pickers/UnifiedCalendarDatePicker";
+import { UnifiedCalendarDatePicker, type CalendarLunarInitial } from "@/components/pickers/UnifiedCalendarDatePicker";
 import { VisibilityControl } from "@/components/pickers/VisibilityControl";
 import { FormMessage } from "@/components/FormMessage";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -20,7 +19,7 @@ export type ProfileInitial = {
   name: string;
   birthday: string;
   birthdayMode?: "SOLAR" | "LUNAR";
-  lunarBirthday?: LunarInitial | null;
+  lunarBirthday?: CalendarLunarInitial | null;
   joinedDate: string;
   species: string;
   breed: string;
