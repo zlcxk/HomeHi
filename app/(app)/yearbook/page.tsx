@@ -70,7 +70,7 @@ export default async function YearbookPage({
         eyebrow="A year in memories"
         description={
           saved
-            ? "这是一份已确认保存的家庭年度档案。"
+            ? undefined
             : finalizationAvailable
               ? "这一年已经结束。可继续调整精选内容，并保存为家庭年度档案。"
               : `这是 ${year} 年的进行中预览。可以随时浏览和调整，正式保存将在 ${year + 1} 年 1 月 1 日开放。`
