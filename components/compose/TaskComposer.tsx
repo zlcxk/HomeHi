@@ -11,7 +11,6 @@ import { LocationField } from "@/components/pickers/LocationField";
 import type { AssetOption } from "@/lib/view";
 import { RecurrencePicker } from "@/components/pickers/RecurrencePicker";
 import { ReminderPicker } from "@/components/pickers/ReminderPicker";
-import { DateTimePickerField } from "@/components/pickers/DatePickerField";
 import { VisibilityControl } from "@/components/pickers/VisibilityControl";
 import { SubmitButton } from "@/components/SubmitButton";
 import { FormMessage } from "@/components/FormMessage";
@@ -152,14 +151,14 @@ export function TaskComposer({
             ) : null}
           </div>
 
-          <DateTimePickerField
+          <input
             id="task-due"
             name="dueAt"
+            type="datetime-local"
             value={due}
-            onChange={setDue}
-            placeholder="选择截止日期"
-            allowClear
-            className="mt-3"
+            onChange={(event) => setDue(event.target.value)}
+            className="field mt-3"
+            aria-label="截止时间"
           />
         </div>
 
