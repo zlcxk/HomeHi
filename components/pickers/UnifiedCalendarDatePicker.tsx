@@ -95,6 +95,7 @@ export function UnifiedCalendarDatePicker({
   const [lunarDay, setLunarDay] = useState(lunarInitial?.day ?? 1);
   const [lunarViewYear, setLunarViewYear] = useState(lunarInitial?.year ?? currentYear);
   const [lunarViewMonth, setLunarViewMonth] = useState(initialLunarMonth);
+  const [hasLunarSelection, setHasLunarSelection] = useState(Boolean(lunarInitial));
   const [lunarMonths, setLunarMonths] = useState<LunarMonthOption[]>([]);
   const [lunarApi, setLunarApi] = useState<typeof import("lunar-typescript") | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -125,6 +126,7 @@ export function UnifiedCalendarDatePicker({
         setLunarDay(lunar.getDay());
         setLunarViewYear(lunar.getYear());
         setLunarViewMonth(lunar.getMonth());
+        setHasLunarSelection(true);
       }
     } else if (mode === "LUNAR" && !lunarInitial) {
       const date = parseDate(solarValue);
@@ -167,7 +169,7 @@ export function UnifiedCalendarDatePicker({
 
   const lunarMonthOption = lunarMonths.find((item) => item.value === lunarViewMonth);
   const lunarPreview = useMemo<SolarYmd | null>(() => {
-    if (!lunarApi || mode !== "LUNAR") return null;
+    if (!lunarApi || mode !== "LUNAR" || !hasLunarSelection) return null;
     try {
       const selectedMonthInfo = lunarApi.LunarYear.fromYear(lunarYear).getMonth(lunarMonth);
       if (!selectedMonthInfo || lunarDay > selectedMonthInfo.getDayCount()) return null;
@@ -176,7 +178,7 @@ export function UnifiedCalendarDatePicker({
     } catch {
       return null;
     }
-  }, [lunarApi, mode, lunarYear, lunarMonth, lunarDay]);
+  }, [lunarApi, mode, lunarYear, lunarMonth, lunarDay, hasLunarSelection]);
 
   const solarLunarLabel = useMemo(() => {
     if (!lunarApi || mode !== "SOLAR" || !selectedSolar) return "";
@@ -226,6 +228,7 @@ export function UnifiedCalendarDatePicker({
     setLunarYear(lunarViewYear);
     setLunarMonth(lunarViewMonth);
     setLunarDay(day);
+    setHasLunarSelection(true);
     try {
       const solar = lunarApi.Lunar.fromYmd(lunarViewYear, lunarViewMonth, day).getSolar();
       onSolarChange(dateString({ year: solar.getYear(), month: solar.getMonth(), day: solar.getDay() }));
@@ -284,7 +287,7 @@ export function UnifiedCalendarDatePicker({
   }
 
   const viewYear = mode === "SOLAR" ? solarView.year : lunarViewYear;
-  const selectedLunarDay = mode === "LUNAR" && lunarPreview
+  const selectedLunarDay = mode === "LUNAR" && hasLunarSelection && lunarPreview
     && lunarYear === lunarViewYear && lunarMonth === lunarViewMonth
     ? lunarDay
     : null;
@@ -382,10 +385,10 @@ export function UnifiedCalendarDatePicker({
 
       {namePrefix ? (
         <>
-          <input type="hidden" name={`${namePrefix}Year`} value={mode === "LUNAR" && lunarApi ? lunarYear : ""} />
-          <input type="hidden" name={`${namePrefix}Month`} value={mode === "LUNAR" && lunarApi ? Math.abs(lunarMonth) : ""} />
-          <input type="hidden" name={`${namePrefix}Day`} value={mode === "LUNAR" && lunarApi ? lunarDay : ""} />
-          <input type="hidden" name={`${namePrefix}Leap`} value={mode === "LUNAR" && lunarApi && lunarMonth < 0 ? "true" : "false"} />
+          <input type="hidden" name={`${namePrefix}Year`} value={mode === "LUNAR" && lunarApi && hasLunarSelection ? lunarYear : ""} />
+          <input type="hidden" name={`${namePrefix}Month`} value={mode === "LUNAR" && lunarApi && hasLunarSelection ? Math.abs(lunarMonth) : ""} />
+          <input type="hidden" name={`${namePrefix}Day`} value={mode === "LUNAR" && lunarApi && hasLunarSelection ? lunarDay : ""} />
+          <input type="hidden" name={`${namePrefix}Leap`} value={mode === "LUNAR" && lunarApi && hasLunarSelection && lunarMonth < 0 ? "true" : "false"} />
         </>
       ) : null}
     </div>
