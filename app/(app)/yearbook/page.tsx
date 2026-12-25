@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { YearbookExperience } from "@/components/yearbook/YearbookExperience";
 import { buildYearbookDraft } from "@/lib/yearbook-data";
 import type { YearbookSnapshot } from "@/lib/yearbook-curation";
+import { canFinalizeYearbook } from "@/lib/yearbook-policy";
 
 export default async function YearbookPage({
   searchParams,
@@ -58,6 +59,7 @@ export default async function YearbookPage({
   }
 
   const saved = Boolean(savedRecord);
+  const finalizationAvailable = canFinalizeYearbook(year, currentYear);
   const previousYear = year - 1;
   const nextYear = year + 1;
 
@@ -69,9 +71,9 @@ export default async function YearbookPage({
         description={
           saved
             ? "这是一份已确认保存的家庭年度档案。"
-            : year === currentYear
-              ? "系统根据现有家庭记录自动精选。先浏览、调整，再决定是否保存。"
-              : "系统根据这一年的家庭记录自动精选。先浏览、调整，再决定是否保存。"
+            : finalizationAvailable
+              ? "这一年已经结束。可继续调整精选内容，并保存为家庭年度档案。"
+              : `这是 ${year} 年的进行中预览。可以随时浏览和调整，正式保存将在 ${year + 1} 年 1 月 1 日开放。`
         }
         action={
           <div className="flex items-center gap-1.5">
@@ -118,6 +120,7 @@ export default async function YearbookPage({
           key={year}
           initialSnapshot={snapshot}
           saved={saved}
+          finalizationAvailable={finalizationAvailable}
           savedAt={
             savedRecord
               ? DateTime.fromJSDate(savedRecord.savedAt).setZone(timezone).toFormat("yyyy年M月d日 HH:mm")
