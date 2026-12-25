@@ -351,9 +351,6 @@ export function DistanceHeartbeatExperience({
               <p className="mt-1 text-[15px] font-semibold tabular-nums text-ink">
                 {formatDistance(maxDistance)}
               </p>
-              <p className="mt-1 text-[10px] text-faint">
-                {validDays ? validDays + " 天有记录" : "暂无记录"}
-              </p>
             </div>
           </section>
 
@@ -448,9 +445,11 @@ export function DistanceHeartbeatExperience({
               <span className="text-[11px] text-faint">
                 {validDays ? validDays + " 天有记录" : "暂无记录"}
               </span>
-              <span className="text-[11px] text-faint">
-                最近更新：{latestLabel}
-              </span>
+              {latestRecord ? (
+                <span className="text-[11px] text-faint">
+                  最近更新：{latestLabel}
+                </span>
+              ) : null}
             </div>
           </section>
         </>
