@@ -191,6 +191,7 @@ export function curateYearbook(input: YearbookCurationInput): YearbookSnapshot {
       .filter(({ item }) => mediaById.has(item.id))
       .sort(
         (a, b) =>
+          Number(Boolean(b.item.thumbUrl)) - Number(Boolean(a.item.thumbUrl)) ||
           b.score - a.score ||
           a.item.capturedAt.localeCompare(b.item.capturedAt) ||
           a.item.id.localeCompare(b.item.id),
@@ -379,7 +380,7 @@ export function finalizeYearbookSnapshot(
   const coverMediaId =
     snapshot.coverMediaId && mediaIds.has(snapshot.coverMediaId)
       ? snapshot.coverMediaId
-      : media[0]?.id ?? null;
+      : media.find((item) => item.thumbUrl)?.id ?? media[0]?.id ?? null;
   return {
     ...snapshot,
     title: title.trim().slice(0, 64) || snapshot.title,
