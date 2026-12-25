@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { DateTime } from "luxon";
 import { z } from "zod";
 import { getContext } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -28,7 +29,7 @@ export async function saveYearbookAction(
   if (!parsed.success) return { ok: false, error: "年度回忆参数无效，请刷新后重试。" };
   const { year, title, selectedMediaIds } = parsed.data;
 
-  const currentYear = new Date().getFullYear();
+  const currentYear = DateTime.now().setZone(context.household.timezone).year;
   if (year > currentYear) return { ok: false, error: "还不能生成未来年份的回忆。" };
 
   const existing = await prisma.yearbook.findUnique({
