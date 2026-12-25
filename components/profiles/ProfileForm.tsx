@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { saveProfileAction } from "@/app/actions/profiles";
 import { MediaUploader } from "@/components/MediaUploader";
 import { UnifiedCalendarDatePicker, type CalendarLunarInitial } from "@/components/pickers/UnifiedCalendarDatePicker";
+import { DatePickerField } from "@/components/pickers/DatePickerField";
 import { VisibilityControl } from "@/components/pickers/VisibilityControl";
 import { FormMessage } from "@/components/FormMessage";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -191,12 +192,12 @@ export function ProfileForm({
                   ? "认识的日子"
                   : "加入这个家的日子"}
             </label>
-            <input
+            <DatePickerField
               id="profile-joined"
               name="joinedDate"
-              type="date"
               defaultValue={initial?.joinedDate || ""}
-              className="field"
+              placeholder="选择日期"
+              allowClear
             />
           </div>
 
