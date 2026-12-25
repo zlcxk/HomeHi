@@ -3053,3 +3053,20 @@ html[data-style="swiss"] .app-mobile-nav .tabbar-item {
   .date-picker-trigger, .date-picker-day,
   .date-picker-mode-switch button { animation: none; transition: none; }
 }
+
+
+/* Mobile date picker: keep controls inside narrow viewports and preserve touch hit targets. */
+.date-picker-overlay { overscroll-behavior: contain; }
+.date-picker-dialog { -webkit-overflow-scrolling: touch; }
+.date-picker-trigger,
+.date-picker-nav-button,
+.date-picker-day,
+.date-picker-mode-switch button,
+.date-picker-close { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.date-picker-month-controls { flex: 1; }
+.date-picker-select { min-width: 0; flex: 1; }
+@media (max-width: 430px) {
+  .date-picker-month-controls { gap: .25rem; }
+  .date-picker-year { max-width: 88px; }
+  .date-picker-select { padding-inline: .45rem 1.2rem; font-size: 11px; }
+}
