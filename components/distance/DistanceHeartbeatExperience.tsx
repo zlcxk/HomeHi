@@ -24,6 +24,7 @@ type DailyRecord = {
   maxDistanceMeters: number;
   lastDistanceMeters: number;
   lastMeasuredAt: string;
+  lastMeasuredAtLabel: string;
 };
 
 type Pair = {
@@ -272,11 +273,7 @@ export function DistanceHeartbeatExperience({
     }
   }
 
-  const latestLabel = latestRecord
-    ? new Intl.DateTimeFormat("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(
-        new Date(latestRecord.lastMeasuredAt),
-      )
-    : "暂无记录";
+  const latestLabel = latestRecord?.lastMeasuredAtLabel ?? "暂无记录";
 
   return (
     <div className="page-distance space-y-5 pb-8">
