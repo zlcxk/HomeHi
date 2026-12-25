@@ -485,6 +485,7 @@ export function DistanceHeartbeatExperience({
                               <g key={point.day}>
                                 <circle cx={point.x} cy={point.y} r="8" fill="#e87953" opacity="0.12" filter="url(#heartbeat-glow)" />
                                 <circle cx={point.x} cy={point.y} r="4.5" fill="#fffaf3" stroke="#dd7653" strokeWidth="2.5" />
+                                <title>{month}-${String(point.day).padStart(2, "0")} · 日均 ${formatDistance(point.value)} · ${point.record.sampleCount} 次有效采样</title>
                               </g>
                             ))}
                           </g>
@@ -543,7 +544,7 @@ export function DistanceHeartbeatExperience({
           </span>
           <h2 className="font-display relative mt-4 text-[25px]">等家人一起加入</h2>
           <p className="relative mx-auto mt-2 max-w-sm text-[12px] leading-relaxed text-muted">
-            你可以先开启自己的距离共享。另一位家庭成员也开启后，HomeHi 才会计算你们之间的距离。
+            你已经开启自己的共享。另一位家庭成员也开启后，HomeHi 才会开始计算你们之间的距离。
           </p>
         </section>
       )}

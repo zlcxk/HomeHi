@@ -60,6 +60,7 @@ export default async function DistancePage() {
     userBId: record.userBId,
     dayKey: record.dayKey,
     sampleCount: record.sampleCount,
+    totalDistanceMeters: record.totalDistanceMeters,
     averageDistanceMeters:
       record.sampleCount > 0 ? record.totalDistanceMeters / record.sampleCount : 0,
     minDistanceMeters: record.minDistanceMeters,
