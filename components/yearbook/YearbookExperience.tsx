@@ -281,43 +281,41 @@ export function YearbookExperience({
           </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
             {snapshot.months.map((month) => {
-
               const monthCover = month.mediaIds
                 .map((id) => mediaById.get(id))
                 .find((item) => Boolean(item?.thumbUrl));
               return (
-              <button
-                key={month.month}
-                type="button"
-                onClick={() => {
-                  const index = slides.findIndex(
-                    (slide) => slide.kind === "month" && slide.month === month.month,
-                  );
-                  if (index >= 0) setSlideIndex(index);
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
-                className="group overflow-hidden rounded-2xl border border-line bg-surface text-left transition hover:-translate-y-0.5 hover:border-line-strong hover:shadow-sm"
-              >
-                {monthCover?.thumbUrl ? (
-                  <img
-                    src={monthCover.thumbUrl}
-                    alt=""
-                    loading="lazy"
-                    className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.025]"
-                  />
-                ) : (
-                  <div className="flex aspect-[4/3] items-center justify-center bg-raised text-faint">
-                    <CalendarDays size={22} strokeWidth={1.5} />
+                <button
+                  key={month.month}
+                  type="button"
+                  onClick={() => {
+                    const index = slides.findIndex(
+                      (slide) => slide.kind === "month" && slide.month === month.month,
+                    );
+                    if (index >= 0) setSlideIndex(index);
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  className="group overflow-hidden rounded-2xl border border-line bg-surface text-left transition hover:-translate-y-0.5 hover:border-line-strong hover:shadow-sm"
+                >
+                  {monthCover?.thumbUrl ? (
+                    <img
+                      src={monthCover.thumbUrl}
+                      alt=""
+                      loading="lazy"
+                      className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.025]"
+                    />
+                  ) : (
+                    <div className="flex aspect-[4/3] items-center justify-center bg-raised text-faint">
+                      <CalendarDays size={22} strokeWidth={1.5} />
+                    </div>
+                  )}
+                  <div className="p-3">
+                    <p className="text-[13px] font-semibold">{month.label}</p>
+                    <p className="mt-0.5 text-[10.5px] text-muted">
+                      {month.mediaIds.length} 组精选 · {month.highlightCount} 个时刻
+                    </p>
                   </div>
-                )}
-                <div className="p-3">
-                  <p className="text-[13px] font-semibold">{month.label}</p>
-                  <p className="mt-0.5 text-[10.5px] text-muted">
-                    {month.mediaIds.length} 组精选 · {month.highlightCount} 个时刻
-                  </p>
-                </div>
-              </button>
-
+                </button>
               );
             })}
           </div>
@@ -404,7 +402,7 @@ export function YearbookExperience({
       <section className="yearbook-selection space-y-3">
         <div className="flex items-end justify-between gap-3">
           <div>
-            <p className="eyebrow">Curated photos</p>
+            <p className="eyebrow">Curated moments</p>
             <h2 className="font-display mt-1 text-[24px]">年度精选影像</h2>
             <p className="mt-1 text-[11px] text-muted">
               {snapshot.media.length} / {initialSnapshot.media.length} 张保留在最终回忆中
