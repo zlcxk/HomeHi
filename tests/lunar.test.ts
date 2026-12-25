@@ -30,6 +30,17 @@ describe("lunar conversion", () => {
     });
   });
 
+  it("round-trips a leap-month date without losing the leap flag", () => {
+    const solar = lunarToSolar(2025, 6, 15, true);
+    expect(solar).toEqual({ year: 2025, month: 8, day: 8 });
+    expect(solarToLunar(solar!.year, solar!.month, solar!.day)).toEqual({
+      year: 2025,
+      month: 6,
+      day: 15,
+      leap: true,
+    });
+  });
+
   it("keeps yearly occurrences on the lunar date", () => {
     expect(lunarOccurrenceInYear(2027, 8, 15)).toEqual({ year: 2027, month: 9, day: 15 });
   });
