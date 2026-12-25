@@ -374,7 +374,7 @@ export function UnifiedCalendarDatePicker({
             ? "历法数据暂时无法加载，请刷新页面后重试。"
             : mode === "LUNAR"
               ? lunarApi && lunarPreview
-                ? `公历 ${lunarPreview.year}年${lunarPreview.month}月${lunarPreview.day}日`
+                ? `所选农历日期对应公历 ${lunarPreview.year}年${lunarPreview.month}月${lunarPreview.day}日`
                 : lunarApi ? "请选择有效的农历日期" : "正在加载农历数据…"
               : solarLunarLabel || " "}
         </p>
