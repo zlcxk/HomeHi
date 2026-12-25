@@ -83,7 +83,12 @@ export async function buildYearbookDraft(
               },
             ],
           },
-          orderBy: [{ favorite: "desc" }, { takenAt: "desc" }, { createdAt: "desc" }],
+          orderBy: [
+            { favorite: "desc" },
+            { takenAt: "desc" },
+            { createdAt: "desc" },
+            { id: "asc" },
+          ],
           take: MEDIA_CANDIDATE_LIMIT / 12,
           select: {
             id: true,
