@@ -77,7 +77,8 @@ export function YearbookExperience({
     currentSlide.kind === "month"
       ? activeMonth?.mediaIds.map((id) => mediaById.get(id)).find((item) => Boolean(item?.thumbUrl)) ?? null
       : mediaById.get(snapshot.coverMediaId ?? "") ?? null;
-  const activeMedia = activeMediaCandidate?.thumbUrl ? activeMediaCandidate : null;
+  const activeMedia = activeMediaCandidate;
+  const activeMediaUrl = activeMedia?.thumbUrl ?? null;
   const canSave =
     snapshot.media.length > 0 ||
     snapshot.highlights.length > 0 ||
@@ -131,10 +132,10 @@ export function YearbookExperience({
   return (
     <div className="yearbook-experience space-y-7">
       <section className="relative isolate overflow-hidden rounded-[28px] bg-ink text-white shadow-sm">
-        {activeMedia ? (
+        {activeMedia && activeMediaUrl ? (
           <img
             key={activeMedia.id}
-            src={activeMedia.thumbUrl}
+            src={activeMediaUrl}
             alt=""
             className="absolute inset-0 -z-20 h-full w-full object-cover"
             fetchPriority="high"
@@ -266,9 +267,9 @@ export function YearbookExperience({
                 }}
                 className="group overflow-hidden rounded-2xl border border-line bg-surface text-left transition hover:-translate-y-0.5 hover:border-line-strong hover:shadow-sm"
               >
-                {month.mediaIds[0] && mediaById.get(month.mediaIds[0]) ? (
+                {month.mediaIds[0] && mediaById.get(month.mediaIds[0])?.thumbUrl ? (
                   <img
-                    src={mediaById.get(month.mediaIds[0])!.thumbUrl}
+                    src={mediaById.get(month.mediaIds[0])!.thumbUrl!}
                     alt=""
                     loading="lazy"
                     className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.025]"
