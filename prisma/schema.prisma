@@ -75,8 +75,6 @@ model Household {
   updatedAt DateTime @updatedAt
 
   members       HouseholdMember[]
-  locationConsents LocationConsent[]
-  distanceHeartbeats DistanceHeartbeat[]
   profiles      FamilyProfile[]
   entries       Entry[]
   media         Media[]

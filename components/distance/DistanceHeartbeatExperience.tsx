@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  ArrowDownRight,
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
@@ -30,6 +29,7 @@ type DailyRecord = {
   userBId: string;
   dayKey: string;
   sampleCount: number;
+  totalDistanceMeters: number;
   averageDistanceMeters: number;
   minDistanceMeters: number;
   maxDistanceMeters: number;
@@ -117,13 +117,11 @@ function buildSegments(
 }
 
 export function DistanceHeartbeatExperience({
-  currentUserId,
   currentUserEnabled,
   members,
   records,
   currentMonth,
 }: {
-  currentUserId: string;
   currentUserEnabled: boolean;
   members: Member[];
   records: DailyRecord[];

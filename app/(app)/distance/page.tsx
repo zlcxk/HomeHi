@@ -71,7 +71,6 @@ export default async function DistancePage() {
 
   return (
     <DistanceHeartbeatExperience
-      currentUserId={context.user.id}
       currentUserEnabled={currentUserEnabled}
       members={members}
       records={dailyRecords}
