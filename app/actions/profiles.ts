@@ -57,31 +57,36 @@ export async function saveProfileAction(
   let lunarLeap = false;
 
   if (data.birthdayMode === "LUNAR") {
-    const lunarYear = Number(data.birthdayLunarYear);
-    const month = Number(data.birthdayLunarMonth);
-    const day = Number(data.birthdayLunarDay);
-    if (
-      !Number.isInteger(lunarYear) ||
-      !Number.isInteger(month) ||
-      !Number.isInteger(day) ||
-      month < 1 ||
-      month > 12 ||
-      day < 1 ||
-      day > 30
-    ) {
-      return { error: "请选择农历生日" };
-    }
-    const solarDate = lunarToSolar(lunarYear, month, day, data.birthdayLunarLeap);
-    if (!solarDate) return { error: "这个农历日期不存在，请重新选择" };
-    birthday = dateInputToUtc(
-      `${solarDate.year}-${String(solarDate.month).padStart(2, "0")}-${String(solarDate.day).padStart(2, "0")}`,
-      timezone,
+    const hasAnyLunarPart = Boolean(
+      data.birthdayLunarYear || data.birthdayLunarMonth || data.birthdayLunarDay,
     );
-    if (!birthday) return { error: "生日格式不正确" };
-    birthdayCalendar = "LUNAR";
-    lunarMonth = month;
-    lunarDay = day;
-    lunarLeap = data.birthdayLunarLeap;
+    if (hasAnyLunarPart || data.birthday) {
+      const lunarYear = Number(data.birthdayLunarYear);
+      const month = Number(data.birthdayLunarMonth);
+      const day = Number(data.birthdayLunarDay);
+      if (
+        !Number.isInteger(lunarYear) ||
+        !Number.isInteger(month) ||
+        !Number.isInteger(day) ||
+        month < 1 ||
+        month > 12 ||
+        day < 1 ||
+        day > 30
+      ) {
+        return { error: "请选择完整的农历生日" };
+      }
+      const solarDate = lunarToSolar(lunarYear, month, day, data.birthdayLunarLeap);
+      if (!solarDate) return { error: "这个农历日期不存在，请重新选择" };
+      birthday = dateInputToUtc(
+        `${solarDate.year}-${String(solarDate.month).padStart(2, "0")}-${String(solarDate.day).padStart(2, "0")}`,
+        timezone,
+      );
+      if (!birthday) return { error: "生日格式不正确" };
+      birthdayCalendar = "LUNAR";
+      lunarMonth = month;
+      lunarDay = day;
+      lunarLeap = data.birthdayLunarLeap;
+    }
   } else if (data.birthday) {
     birthday = dateInputToUtc(data.birthday, timezone);
     if (!birthday) return { error: "生日格式不正确" };
